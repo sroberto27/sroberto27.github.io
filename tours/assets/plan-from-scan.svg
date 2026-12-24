@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 725" role="img" aria-label="Approximate floor plan traced from the 3D scan">
+<rect width="980" height="725" fill="#0f1a28"/>
+<rect x="35" y="275" width="465" height="415" fill="#22374f" stroke="#c9d6e6" stroke-width="7" stroke-linejoin="round"/>
+<rect x="175" y="105" width="260" height="170" fill="#2a3248" stroke="#c9d6e6" stroke-width="7" stroke-linejoin="round"/>
+<rect x="50" y="125" width="125" height="150" fill="#2a3248" stroke="#c9d6e6" stroke-width="7" stroke-linejoin="round"/>
+<rect x="500" y="250" width="320" height="440" fill="#26384a" stroke="#c9d6e6" stroke-width="7" stroke-linejoin="round"/>
+<rect x="500" y="25" width="445" height="225" fill="#1f3d43" stroke="#c9d6e6" stroke-width="7" stroke-linejoin="round"/>
+<rect x="820" y="265" width="125" height="425" fill="#33304b" stroke="#c9d6e6" stroke-width="7" stroke-linejoin="round"/>
+<rect x="825" y="575" width="115" height="110" fill="none" stroke="#7d8da3" stroke-width="2.5" stroke-dasharray="7 6"/>
+<line x1="720" y1="690" x2="795" y2="690" stroke="#2fd3bf" stroke-width="10" stroke-linecap="butt"/>
+<line x1="500" y1="450" x2="500" y2="365" stroke="#0f1a28" stroke-width="11" stroke-linecap="butt"/>
+<line x1="195" y1="275" x2="270" y2="275" stroke="#0f1a28" stroke-width="11" stroke-linecap="butt"/>
+<line x1="820" y1="560" x2="820" y2="490" stroke="#0f1a28" stroke-width="11" stroke-linecap="butt"/>
+<line x1="175" y1="210" x2="175" y2="130" stroke="#0f1a28" stroke-width="11" stroke-linecap="butt"/>
+<g fill="#9fb3c8" font-family="system-ui,Segoe UI,Arial,sans-serif" font-weight="600" text-anchor="middle">
+<text x="267.5" y="317" font-size="40">Bedroom</text>
+<text x="305" y="136.5" font-size="30">Large</text>
+<text x="305" y="169.5" font-size="30">closet</text>
+<text x="112.5" y="156.5" font-size="30">Small</text>
+<text x="112.5" y="189.5" font-size="30">closet</text>
+<text x="660" y="292" font-size="40">Living / entry</text>
+<text x="722.5" y="67" font-size="40">Kitchen</text>
+<text x="882.5" y="296.5" font-size="30">Bath</text>
+</g>
+<text x="757.5" y="717" fill="#2fd3bf" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="26" font-weight="700" text-anchor="middle">ENTRY</text>
+</svg>

@@ -1,0 +1,422 @@
+{
+  "schemaVersion": 2,
+  "id": "expDemoGallery",
+  "slug": "demo-gallery",
+  "title": "Synthetic demo gallery",
+  "description": "SYNTHETIC DEMO: procedural splats, a procedural mesh and a procedural image. Nothing here comes from a scan or represents a real place.",
+  "visibility": "published",
+  "isDemonstration": true,
+  "world": {
+    "units": "meters",
+    "upAxis": "Y",
+    "handedness": "right",
+    "calibrated": false,
+    "calibrationNotes": "Synthetic scene authored directly in viewer space; dimensions are nominal."
+  },
+  "defaultSceneId": "main",
+  "layers": [
+    {
+      "id": "interactions",
+      "name": "Interaction targets",
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": "media",
+      "name": "Media and models",
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "assets": [
+    {
+      "id": "demoSplat",
+      "kind": "splat",
+      "src": "assets/demo.sog",
+      "label": "Procedural demo splats (synthetic)"
+    },
+    {
+      "id": "demoCard",
+      "kind": "image",
+      "src": "assets/demo-card.svg",
+      "label": "Synthetic demo image"
+    },
+    {
+      "id": "demoPlinth",
+      "kind": "model",
+      "src": "assets/demo-plinth.glb",
+      "label": "Procedural plinth mesh (GLB)"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "main",
+      "name": "Demo gallery",
+      "kind": "hybrid",
+      "render": {
+        "splatAssetId": "demoSplat"
+      },
+      "entities": [
+        {
+          "id": "wallHotspot",
+          "kind": "primitive",
+          "name": "Wall frame hotspot",
+          "layerId": "interactions",
+          "transform": {
+            "position": [
+              0,
+              1.5,
+              -3.9
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "visible": true,
+          "selectable": true,
+          "geometry": {
+            "primitive": "quad",
+            "size": [
+              1.6,
+              1,
+              0.01
+            ],
+            "doubleSided": true
+          },
+          "display": {
+            "color": "#2fd3bf",
+            "opacity": 0.35
+          }
+        },
+        {
+          "id": "floorTrigger",
+          "kind": "polygon",
+          "name": "Floor polygon trigger",
+          "layerId": "interactions",
+          "transform": {
+            "position": [
+              -1.6,
+              0.03,
+              -1.2
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "visible": true,
+          "selectable": true,
+          "geometry": {
+            "primitive": "polygon",
+            "vertices": [
+              [
+                0,
+                0,
+                -0.7
+              ],
+              [
+                0.66,
+                0,
+                -0.22
+              ],
+              [
+                0.41,
+                0,
+                0.57
+              ],
+              [
+                -0.41,
+                0,
+                0.57
+              ],
+              [
+                -0.66,
+                0,
+                -0.22
+              ]
+            ]
+          },
+          "display": {
+            "color": "#ffb020",
+            "opacity": 0.45
+          }
+        },
+        {
+          "id": "plinth",
+          "kind": "model",
+          "name": "Plinth (GLB)",
+          "layerId": "media",
+          "assetId": "demoPlinth",
+          "transform": {
+            "position": [
+              1.8,
+              0,
+              -2.2
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "visible": true,
+          "selectable": true
+        },
+        {
+          "id": "infoCard",
+          "kind": "infoPanel",
+          "name": "About this demo",
+          "layerId": "media",
+          "assetId": "demoCard",
+          "transform": {
+            "position": [
+              0,
+              2.3,
+              -3.8
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "visible": false,
+          "selectable": false,
+          "display": {
+            "text": "This card was opened by a select rule on the wall hotspot. Click the orange floor polygon to toggle the plinth, or the plinth to move to the side view."
+          }
+        }
+      ],
+      "navigation": {
+        "startWaypointId": "front",
+        "waypoints": [
+          {
+            "id": "front",
+            "label": "Front view",
+            "description": "Synthetic demo: the gallery seen from the front. Click the framed card on the wall.",
+            "position": [
+              0,
+              1.6,
+              3.5
+            ],
+            "rotation": [
+              -0.0231,
+              0,
+              0,
+              0.9997
+            ],
+            "calibrated": true,
+            "collisionValidated": false,
+            "neighbors": [
+              "side"
+            ]
+          },
+          {
+            "id": "side",
+            "label": "Side view",
+            "description": "Synthetic demo: the plinth seen from the side.",
+            "position": [
+              3.4,
+              1.6,
+              1
+            ],
+            "rotation": [
+              -0.0434,
+              0.407,
+              0.0194,
+              0.9122
+            ],
+            "calibrated": true,
+            "collisionValidated": false,
+            "neighbors": [
+              "front"
+            ]
+          }
+        ],
+        "floorPlanCalibrated": true,
+        "floorPlan": {
+          "bounds": {
+            "x": [
+              -4.5,
+              4.5
+            ],
+            "z": [
+              -4.5,
+              4.5
+            ]
+          },
+          "rooms": [
+            {
+              "id": "gallery",
+              "label": "Gallery (synthetic)",
+              "polygon": [
+                [
+                  -4,
+                  -4
+                ],
+                [
+                  4,
+                  -4
+                ],
+                [
+                  4,
+                  4
+                ],
+                [
+                  -4,
+                  4
+                ]
+              ]
+            }
+          ],
+          "openings": [
+            {
+              "a": [
+                -0.75,
+                4
+              ],
+              "b": [
+                0.75,
+                4
+              ],
+              "kind": "entry",
+              "label": "Entrance"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "variables": [
+    {
+      "key": "cardSeen",
+      "type": "boolean",
+      "initialValue": false
+    },
+    {
+      "key": "plinthShown",
+      "type": "boolean",
+      "initialValue": true
+    }
+  ],
+  "interactions": [
+    {
+      "id": "revealCard",
+      "enabled": true,
+      "sceneId": "main",
+      "trigger": {
+        "type": "select",
+        "entityId": "wallHotspot"
+      },
+      "conditions": [
+        {
+          "variable": "cardSeen",
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "actions": [
+        {
+          "type": "showEntity",
+          "entityId": "infoCard",
+          "visible": true
+        },
+        {
+          "type": "setVariable",
+          "key": "cardSeen",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reopenCard",
+      "enabled": true,
+      "sceneId": "main",
+      "trigger": {
+        "type": "select",
+        "entityId": "wallHotspot"
+      },
+      "conditions": [
+        {
+          "variable": "cardSeen",
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "showEntity",
+          "entityId": "infoCard",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "togglePlinth",
+      "enabled": true,
+      "sceneId": "main",
+      "trigger": {
+        "type": "select",
+        "entityId": "floorTrigger"
+      },
+      "actions": [
+        {
+          "type": "showEntity",
+          "entityId": "plinth"
+        },
+        {
+          "type": "toggleVariable",
+          "key": "plinthShown"
+        }
+      ]
+    },
+    {
+      "id": "plinthToSide",
+      "enabled": true,
+      "sceneId": "main",
+      "cooldownMs": 500,
+      "trigger": {
+        "type": "select",
+        "entityId": "plinth"
+      },
+      "actions": [
+        {
+          "type": "teleport",
+          "waypointId": "side"
+        }
+      ]
+    }
+  ],
+  "qualityProfiles": {
+    "desktop": {},
+    "mobile": {},
+    "xr": {}
+  }
+}

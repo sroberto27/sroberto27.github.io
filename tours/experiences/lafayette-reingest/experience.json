@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 2,
+  "id": "scanLafayetteReingest",
+  "slug": "lafayette-reingest",
+  "title": "Lafayette re-ingest test",
+  "description": "Gaussian-splat scan imported from Spirula on 2026-12-08. Scale is author-provided; nothing here is surveyed.",
+  "visibility": "published",
+  "world": {
+    "units": "meters",
+    "upAxis": "Y",
+    "handedness": "right",
+    "calibrated": false,
+    "calibrationNotes": "Converted from the Spirula frame (up +z) with splat-transform; 4.650 m per scan unit, given by the author (--scale); not verified by measurement here."
+  },
+  "defaultSceneId": "main",
+  "layers": [
+    {
+      "id": "interactions",
+      "name": "Interactions",
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": "media",
+      "name": "Media",
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "assets": [
+    {
+      "id": "scan",
+      "kind": "splat",
+      "src": "assets/scene.sog",
+      "label": "Scan (SOG converted from the Spirula splat)",
+      "mimeType": "application/octet-stream",
+      "bytes": 14061356
+    },
+    {
+      "id": "collider",
+      "kind": "collision",
+      "src": "assets/scene.voxel.json",
+      "label": "Walk collider (5 cm voxels from the splat, approximate)",
+      "mimeType": "application/json"
+    },
+    {
+      "id": "scanLight",
+      "kind": "splat",
+      "src": "assets/scene.light.sog",
+      "mimeType": "application/octet-stream",
+      "label": "Light copy for phones (fewer Gaussians)",
+      "bytes": 4621678,
+      "sha256": "0bf41ff3aa252fc41bdb075069e69120d4d6b2c49f59429a4f5e7c69c69f5fc4",
+      "metadata": {
+        "lightOf": "scan",
+        "keep": 0.35,
+        "shBands": 1,
+        "sourceSha256": "752963222d3242b787f7cbf3799a6acedf829b30a4ea504641721767614e8282",
+        "note": "Phone quality, first pass: not yet measured on a phone."
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "main",
+      "name": "Lafayette re-ingest test",
+      "kind": "splat3d",
+      "render": {
+        "splatAssetId": "scan",
+        "collisionAssetId": "collider"
+      },
+      "entities": [],
+      "navigation": {
+        "waypoints": [
+          {
+            "id": "start",
+            "label": "Start",
+            "position": [
+              -1.42,
+              1.207,
+              -1.197
+            ],
+            "rotation": [
+              0,
+              0.057617,
+              0,
+              0.998339
+            ],
+            "calibrated": true,
+            "collisionValidated": false
+          }
+        ],
+        "startWaypointId": "start",
+        "floorPlanCalibrated": false
+      }
+    }
+  ],
+  "variables": [],
+  "interactions": [],
+  "qualityProfiles": {
+    "desktop": {},
+    "xr": {},
+    "mobile": {
+      "splats": {
+        "scan": "scanLight"
+      }
+    }
+  }
+}

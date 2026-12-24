@@ -1,0 +1,479 @@
+{
+  "schemaVersion": 2,
+  "id": "expLafayetteEditable",
+  "slug": "lafayette-editable",
+  "title": "Lafayette Apartment (editable)",
+  "description": "Editable copy of the V1 apartment tour: same scan, collider, seven rooms and traced floor plan, now authored in the editor. The original V1 tour is unchanged.",
+  "visibility": "published",
+  "world": {
+    "units": "meters",
+    "upAxis": "Y",
+    "handedness": "right",
+    "calibrated": false,
+    "calibrationNotes": "Frame aligned through src/sceneFrame.js (viewer = s*(x, z, -y)). s = 4.65 m per scan unit is an ESTIMATE from kitchen-counter height, not a measurement. Copied from the V1 tour; rooms and plan are in the viewer frame."
+  },
+  "defaultSceneId": "main",
+  "layers": [
+    {
+      "id": "interactions",
+      "name": "Interactions",
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "assets": [
+    {
+      "id": "scan",
+      "kind": "splat",
+      "src": "assets/scene.sog",
+      "label": "Apartment scan (copy of the V1 SOG)",
+      "mimeType": "application/octet-stream",
+      "metadata": {
+        "derivedFrom": "legacy-v1",
+        "note": "Byte-identical copy of scene/scene.sog"
+      },
+      "bytes": 14053940,
+      "sha256": "1ec4c9a53020f76fe8370ba5f6b99b9256a36acc000e3260077db5c00c3f5b07"
+    },
+    {
+      "id": "collider",
+      "kind": "collision",
+      "src": "assets/scene.voxel.json",
+      "label": "Walk collider (copy of the V1 voxels, approximate)",
+      "mimeType": "application/json",
+      "metadata": {
+        "derivedFrom": "legacy-v1",
+        "note": "Byte-identical copy of scene/scene.voxel.json (+ .bin)"
+      },
+      "bytes": 680,
+      "sha256": "ec8c8f542eab3fe0827af75cff2afd9efd0650e7eb76e3ec05e51d75c9d291b2"
+    },
+    {
+      "id": "scanLight",
+      "kind": "splat",
+      "src": "assets/scene.light.sog",
+      "mimeType": "application/octet-stream",
+      "label": "Light copy for phones (fewer Gaussians)",
+      "bytes": 4629087,
+      "sha256": "b29afe49d2c4460edaed36efb33c1a3cb63aa709cac57ef572b44ab05d13d1f0",
+      "metadata": {
+        "lightOf": "scan",
+        "keep": 0.35,
+        "shBands": 1,
+        "sourceSha256": "1ec4c9a53020f76fe8370ba5f6b99b9256a36acc000e3260077db5c00c3f5b07",
+        "note": "Phone quality, first pass: not yet measured on a phone."
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "main",
+      "name": "Apartment",
+      "kind": "splat3d",
+      "render": {
+        "splatAssetId": "scan",
+        "collisionAssetId": "collider"
+      },
+      "entities": [],
+      "navigation": {
+        "waypoints": [
+          {
+            "id": "entry",
+            "label": "Main entry",
+            "calibrated": true,
+            "collisionValidated": false,
+            "position": [
+              -1.302,
+              1.581,
+              1.023
+            ],
+            "rotation": [
+              -0.061352,
+              -0.030822,
+              -0.001895,
+              0.997638
+            ],
+            "description": "Just inside the front door. Facing in, the bathroom is on your right and the wood-plank bedroom wall with its sliding barn door is on your left; the kitchen is at the far end.",
+            "fov": 75,
+            "hotspot": [
+              -1.162,
+              0.698,
+              0.233
+            ]
+          },
+          {
+            "id": "living",
+            "label": "Living area",
+            "calibrated": true,
+            "collisionValidated": false,
+            "position": [
+              -1.488,
+              1.581,
+              -1.953
+            ],
+            "rotation": [
+              0.001227,
+              0.995662,
+              0.092088,
+              -0.013271
+            ],
+            "description": "Open circulation space between the entry and the kitchen, looking back toward the front door and window.",
+            "fov": 75,
+            "hotspot": [
+              -1.488,
+              0.698,
+              -0.837
+            ]
+          },
+          {
+            "id": "kitchen",
+            "label": "Kitchen",
+            "calibrated": true,
+            "collisionValidated": false,
+            "position": [
+              -1.627,
+              1.581,
+              -2.697
+            ],
+            "rotation": [
+              -0.126968,
+              -0.500715,
+              -0.074531,
+              0.853
+            ],
+            "description": "L-shaped kitchenette: stove on the back wall, sink on the right-hand wall, fridge and pantry to the left.",
+            "fov": 75,
+            "hotspot": [
+              -0.558,
+              0.93,
+              -3.72
+            ]
+          },
+          {
+            "id": "bedroom",
+            "label": "Bedroom",
+            "calibrated": true,
+            "collisionValidated": false,
+            "position": [
+              -6.324,
+              1.581,
+              1.116
+            ],
+            "rotation": [
+              -0.08574,
+              -0.44736,
+              -0.043137,
+              0.889189
+            ],
+            "description": "Bedroom with two tall, narrow front windows. The sliding barn door opens to the living area; the closets are through the doorway on the back wall.",
+            "fov": 75,
+            "hotspot": [
+              -4.882,
+              0.698,
+              -0.233
+            ]
+          },
+          {
+            "id": "bathroom",
+            "label": "Bathroom",
+            "calibrated": true,
+            "collisionValidated": false,
+            "position": [
+              0.837,
+              1.488,
+              -0.279
+            ],
+            "rotation": [
+              -0.229365,
+              0.027005,
+              0.006366,
+              0.972945
+            ],
+            "description": "Bathroom off the entry: pedestal sink and toilet, shower stall toward the front of the unit. Narrow room; the reconstruction is rougher here.",
+            "fov": 80,
+            "hotspot": [
+              0.791,
+              0.698,
+              -1.023
+            ]
+          },
+          {
+            "id": "large-closet",
+            "label": "Large closet / workbench",
+            "calibrated": true,
+            "collisionValidated": false,
+            "position": [
+              -4.278,
+              1.581,
+              -2.604
+            ],
+            "rotation": [
+              -0.195023,
+              0.480166,
+              0.11042,
+              0.848065
+            ],
+            "description": "Walk-in closet reached from the bedroom, with a shelf and hanging rod.",
+            "fov": 80,
+            "hotspot": [
+              -4.882,
+              0.698,
+              -3.069
+            ]
+          },
+          {
+            "id": "small-closet",
+            "label": "Small closet / bicycles",
+            "calibrated": true,
+            "collisionValidated": false,
+            "position": [
+              -5.859,
+              1.581,
+              -2.976
+            ],
+            "rotation": [
+              -0.240981,
+              0.690761,
+              0.265009,
+              0.62813
+            ],
+            "description": "Small closet through the wood-framed opening at the side of the large closet.",
+            "fov": 80,
+            "hotspot": [
+              -6.51,
+              0.698,
+              -2.976
+            ]
+          }
+        ],
+        "startWaypointId": "entry",
+        "floorPlanCalibrated": true,
+        "floorPlan": {
+          "bounds": {
+            "x": [
+              -7.533,
+              1.581
+            ],
+            "z": [
+              -4.65,
+              2.0925
+            ]
+          },
+          "rooms": [
+            {
+              "id": "bedroom",
+              "label": "Bedroom",
+              "polygon": [
+                [
+                  -7.2075,
+                  1.767
+                ],
+                [
+                  -2.883,
+                  1.767
+                ],
+                [
+                  -2.883,
+                  -2.0925
+                ],
+                [
+                  -7.2075,
+                  -2.0925
+                ]
+              ],
+              "color": "#22374f"
+            },
+            {
+              "id": "largeCloset",
+              "label": "Large closet",
+              "polygon": [
+                [
+                  -5.9055,
+                  -2.0925
+                ],
+                [
+                  -3.4875,
+                  -2.0925
+                ],
+                [
+                  -3.4875,
+                  -3.6735
+                ],
+                [
+                  -5.9055,
+                  -3.6735
+                ]
+              ],
+              "color": "#2a3248"
+            },
+            {
+              "id": "smallCloset",
+              "label": "Small closet",
+              "polygon": [
+                [
+                  -7.068,
+                  -2.0925
+                ],
+                [
+                  -5.9055,
+                  -2.0925
+                ],
+                [
+                  -5.9055,
+                  -3.4875
+                ],
+                [
+                  -7.068,
+                  -3.4875
+                ]
+              ],
+              "color": "#2a3248"
+            },
+            {
+              "id": "living",
+              "label": "Living / entry",
+              "polygon": [
+                [
+                  -2.883,
+                  1.767
+                ],
+                [
+                  0.093,
+                  1.767
+                ],
+                [
+                  0.093,
+                  -2.325
+                ],
+                [
+                  -2.883,
+                  -2.325
+                ]
+              ],
+              "color": "#26384a"
+            },
+            {
+              "id": "kitchen",
+              "label": "Kitchen",
+              "polygon": [
+                [
+                  -2.883,
+                  -2.325
+                ],
+                [
+                  1.2555,
+                  -2.325
+                ],
+                [
+                  1.2555,
+                  -4.4175
+                ],
+                [
+                  -2.883,
+                  -4.4175
+                ]
+              ],
+              "color": "#1f3d43"
+            },
+            {
+              "id": "bathroom",
+              "label": "Bath",
+              "polygon": [
+                [
+                  0.093,
+                  1.767
+                ],
+                [
+                  1.2555,
+                  1.767
+                ],
+                [
+                  1.2555,
+                  -2.1855
+                ],
+                [
+                  0.093,
+                  -2.1855
+                ]
+              ],
+              "color": "#33304b"
+            }
+          ],
+          "openings": [
+            {
+              "a": [
+                -0.837,
+                1.767
+              ],
+              "b": [
+                -0.1395,
+                1.767
+              ],
+              "kind": "entry",
+              "label": "Front door"
+            },
+            {
+              "a": [
+                -2.883,
+                -0.465
+              ],
+              "b": [
+                -2.883,
+                -1.2555
+              ],
+              "kind": "door",
+              "label": "Barn door"
+            },
+            {
+              "a": [
+                -5.7195,
+                -2.0925
+              ],
+              "b": [
+                -5.022,
+                -2.0925
+              ],
+              "kind": "door",
+              "label": "Closet doorway"
+            },
+            {
+              "a": [
+                0.093,
+                0.558
+              ],
+              "b": [
+                0.093,
+                -0.093
+              ],
+              "kind": "door",
+              "label": "Bathroom door"
+            },
+            {
+              "a": [
+                -5.9055,
+                -2.697
+              ],
+              "b": [
+                -5.9055,
+                -3.441
+              ],
+              "kind": "door",
+              "label": "Small closet opening"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "variables": [],
+  "interactions": [],
+  "qualityProfiles": {
+    "desktop": {},
+    "xr": {},
+    "mobile": {
+      "splats": {
+        "scan": "scanLight"
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "title": "Lafayette Apartment Tour",
+  "scenePath": "scene/scene.sog",
+  "settingsPath": "config/viewer-settings.json",
+  "collisionPath": "scene/scene.voxel.json",
+  "floorPlanStatus": "traced-from-scan-approximate",
+  "nodes": [
+    {
+      "id": "entry",
+      "label": "Main entry",
+      "map": [
+        0.699,
+        0.7241
+      ],
+      "annotationIndex": 0
+    },
+    {
+      "id": "living",
+      "label": "Living area",
+      "map": [
+        0.6633,
+        0.5655
+      ],
+      "annotationIndex": 1
+    },
+    {
+      "id": "kitchen",
+      "label": "Kitchen",
+      "map": [
+        0.7653,
+        0.1379
+      ],
+      "annotationIndex": 2
+    },
+    {
+      "id": "bedroom",
+      "label": "Bedroom",
+      "map": [
+        0.2908,
+        0.6552
+      ],
+      "annotationIndex": 3
+    },
+    {
+      "id": "bathroom",
+      "label": "Bathroom",
+      "map": [
+        0.9133,
+        0.5379
+      ],
+      "annotationIndex": 4
+    },
+    {
+      "id": "large-closet",
+      "label": "Large closet / workbench",
+      "map": [
+        0.2908,
+        0.2345
+      ],
+      "annotationIndex": 5
+    },
+    {
+      "id": "small-closet",
+      "label": "Small closet / bicycles",
+      "map": [
+        0.1122,
+        0.2483
+      ],
+      "annotationIndex": 6
+    }
+  ],
+  "collisionStatus": "derived-from-splat-voxels-approximate",
+  "metresPerUnitEstimate": 4.65,
+  "plan": {
+    "image": "assets/plan-from-scan.svg",
+    "status": "traced-from-scan-approximate",
+    "bounds": {
+      "x": [
+        -1.62,
+        0.34
+      ],
+      "y": [
+        -0.45,
+        1
+      ]
+    }
+  }
+}

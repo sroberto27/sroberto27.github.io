@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" data-site-root="../">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1523" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%234a3812%22/%3E%3Cpath d=%22M16 5l11 11-11 11L5 16z%22 fill=%22%23ffb020%22/%3E%3C/svg%3E" />
+  <title>Experience editor (local)</title>
+  <script type="module" crossorigin src="../assets/editor-CHaYzkQU.js"></script>
+  <link rel="modulepreload" crossorigin href="../assets/session-LByxjEfu.js">
+  <link rel="stylesheet" crossorigin href="../assets/editor-BiAmsb8f.css">
+  <link rel="stylesheet" crossorigin href="../assets/viewer-CMH-rBLG.css">
+</head>
+<body>
+  <div class="ed">
+    <header class="ed-top" role="toolbar" aria-label="Project">
+      <a class="ed-logo" href="../" title="Experience library" aria-label="Experience library">◈</a>
+      <strong class="ed-title">Editor <small>local · nothing is uploaded</small></strong>
+      <div class="ed-group">
+        <button id="btnOpen" type="button" title="Open a .tourproj.zip project or an experience .json">Open…</button>
+        <button id="btnSaveZip" type="button" title="Download every experience in this workspace, with its imported files, as one project ZIP">Save project ZIP</button>
+        <button id="btnSaveJson" type="button" title="Download the active experience as JSON (no files)">Save JSON</button>
+      </div>
+      <div class="ed-group">
+        <button id="btnUndo" type="button" disabled>Undo</button>
+        <button id="btnRedo" type="button" disabled>Redo</button>
+      </div>
+      <div class="ed-group" role="radiogroup" aria-label="Mode">
+        <button id="modeEdit" type="button" class="seg" aria-pressed="true">Edit</button>
+        <button id="modePreview" type="button" class="seg" aria-pressed="false">Preview</button>
+      </div>
+      <button id="btnReport" type="button" title="Privacy and size report for a viewer-only export">Publish report…</button>
+      <button id="btnDrafts" type="button" class="accent" hidden title="Unsaved work kept by autosave in this browser">Autosaved drafts</button>
+      <span id="autosaveState" class="ed-autosave" title="Unsaved changes are copied into this browser every few seconds. Nothing is uploaded."></span>
+      <span id="edStatus" class="ed-status" role="status" aria-live="polite">Starting…</span>
+    </header>
+
+    <div class="ed-main">
+      <aside class="ed-left" aria-label="Project contents">
+        <section class="panel">
+          <h2>Experiences</h2>
+          <ul id="expList" class="list" aria-label="Experiences in this workspace"></ul>
+          <div class="row">
+            <button id="btnNewExp" type="button">New</button>
+            <button id="btnDupExp" type="button">Duplicate</button>
+            <button id="btnRemoveExp" type="button">Remove</button>
+          </div>
+          <div class="row"><button id="btnImportScan" type="button" class="wide" title="Create a new experience from a Spirula scan folder">Import Spirula scan…</button></div>
+        </section>
+        <section class="panel" id="libPanel">
+          <h2>Library <small id="libState"></small></h2>
+          <img id="libThumb" class="lib-thumb" alt="Library card thumbnail" hidden />
+          <label class="field">Title <input id="libTitle" type="text" maxlength="200" autocomplete="off" /></label>
+          <label class="field">Library card summary <textarea id="libSummary" rows="2" maxlength="400"></textarea></label>
+          <label class="field">Visibility
+            <select id="libVisibility">
+              <option value="draft">Draft (local site only)</option>
+              <option value="published">Published (included in the viewer-only export)</option>
+            </select>
+          </label>
+          <div class="row wrap">
+            <button id="libCapture" type="button" title="Use what the 3D view shows now (without editor markers) as the library card picture">Thumbnail from view</button>
+            <button id="libThumbRemove" type="button" title="No picture on the library card">Remove</button>
+          </div>
+          <div class="row"><button id="libSave" type="button" class="primary wide" title="Write this experience into the site's library (tour-app/public/experiences). Ctrl+S">Save to library</button></div>
+          <div class="row"><button id="libV1Copy" type="button" class="primary wide" hidden title="Create a separate, fully editable experience from the V1 apartment (same scan, rooms and plan). The original stays as it is.">Make editable copy</button></div>
+          <div class="row"><button id="libRemove" type="button" class="danger wide" title="Take this experience out of the library. Its folder is moved to tour-app/.workspace/.backups/, not deleted.">Remove from library…</button></div>
+          <p id="libNote" class="muted hint-text"></p>
+        </section>
+        <section class="panel" id="scenePanel" aria-label="Scenes and floors"></section>
+        <section class="panel" id="wpPanel">
+          <h2>Viewpoints <small id="wpNote"></small></h2>
+          <ol id="wpList" class="list wp-list" aria-label="Tour viewpoints in visiting order"></ol>
+          <div class="row wrap">
+            <button id="wpAddView" type="button" title="New viewpoint at the camera's current position and direction">+ From current view</button>
+            <button id="wpPlace" type="button" aria-pressed="false" title="Click a floor spot on the scan: a viewpoint is placed there at eye height">+ Click on scan</button>
+          </div>
+          <label id="wpCapturesRow" class="checks" hidden><input id="wpShowCaptures" type="checkbox" checked /> <span id="wpCapturesLabel">Show scanner positions</span></label>
+          <p id="wpHint" class="muted hint-text"></p>
+        </section>
+        <section class="panel" id="tourPanel" aria-label="Guided tour"></section>
+        <section class="panel">
+          <h2>Layers</h2>
+          <ul id="layerList" class="list" aria-label="Layers"></ul>
+          <div class="row"><input id="newLayerName" type="text" placeholder="New layer name" aria-label="New layer name" /><button id="btnAddLayer" type="button">Add</button></div>
+        </section>
+        <section class="panel">
+          <h2>Hierarchy</h2>
+          <ul id="entityList" class="list tree" aria-label="Scene entities"></ul>
+          <div class="row wrap" aria-label="Add entity">
+            <button id="addQuad" type="button" title="Rectangular trigger plane">+ Quad</button>
+            <button id="addPolygon" type="button" title="Polygon trigger collider">+ Polygon</button>
+            <button id="addBox" type="button">+ Box</button>
+            <button id="addInfo" type="button" title="Info panel shown by actions">+ Info</button>
+            <button id="addImage" type="button" title="Image plane (needs an image asset)">+ Image</button>
+            <button id="addModel" type="button" title="GLB model (needs a model asset)">+ Model</button>
+          </div>
+          <div class="row"><button id="btnDupEntity" type="button">Duplicate</button><button id="btnDeleteEntity" type="button" class="danger">Delete</button></div>
+        </section>
+        <section class="panel">
+          <h2>Assets</h2>
+          <ul id="assetList" class="list" aria-label="Assets"></ul>
+          <div class="row"><button id="btnImportAsset" type="button" title="Import an image, GLB or splat (.sog/.ply/.spz) into this draft">Import file…</button></div>
+        </section>
+      </aside>
+
+      <section class="ed-stage" aria-label="Scene viewport">
+        <div class="ed-tools" role="toolbar" aria-label="Transform tools">
+          <span class="view-switch" role="radiogroup" aria-label="Stage view">
+            <button id="view3d" type="button" class="seg" aria-pressed="true" title="3D scene">3D</button>
+            <button id="viewPlan" type="button" class="seg" aria-pressed="false" title="Floor plan (top-down)">Plan</button>
+          </span>
+          <button id="toolSelect" type="button" class="seg tf" aria-pressed="false" title="Select only">Select</button>
+          <button id="toolMove" type="button" class="seg tf" aria-pressed="true" title="Move (gizmo arrows)">Move</button>
+          <button id="toolRotate" type="button" class="seg tf" aria-pressed="false" title="Rotate (gizmo rings)">Rotate</button>
+          <button id="toolScale" type="button" class="seg tf" aria-pressed="false" title="Scale (gizmo cubes; centre = uniform)">Scale</button>
+          <span class="hint tf">Shift while dragging = snap</span>
+        </div>
+        <div id="viewer" class="viewer" aria-label="3D scene"></div>
+        <div id="planStage" class="plan-stage" hidden></div>
+        <div id="stageMsg" class="stage-msg" hidden></div>
+        <div id="banner" class="banner" hidden role="alert"></div>
+        <section id="infoPanel" class="info-panel" hidden aria-live="polite" aria-labelledby="infoPanelTitle">
+          <button id="infoClose" type="button" class="icon-btn" aria-label="Close">✕</button>
+          <strong id="infoPanelTitle"></strong>
+          <img id="infoPanelImage" alt="" hidden />
+          <p id="infoPanelText"></p>
+        </section>
+      </section>
+
+      <aside class="ed-right" aria-label="Inspector">
+        <section class="panel" id="inspector">
+          <h2>Inspector</h2>
+          <p id="inspEmpty" class="muted">Select an entity or a viewpoint in the scene or in the lists.</p>
+          <form id="inspForm" hidden autocomplete="off"></form>
+        </section>
+        <section class="panel" id="calPanel" aria-label="Scan and calibration"></section>
+        <section class="panel" id="rulesPanel" hidden>
+          <h2>Interactions <small>when this entity is selected</small></h2>
+          <ul id="ruleList" class="list rules"></ul>
+          <form id="ruleForm" class="rule-form" autocomplete="off"></form>
+        </section>
+        <section class="panel">
+          <h2>Variables</h2>
+          <ul id="varList" class="list"></ul>
+          <div class="row wrap">
+            <input id="varKey" type="text" placeholder="key" aria-label="Variable key" size="8" />
+            <select id="varType" aria-label="Variable type"><option>boolean</option><option>number</option><option>string</option></select>
+            <input id="varInit" type="text" placeholder="initial" aria-label="Initial value" size="6" value="false" />
+            <button id="btnAddVar" type="button">Add</button>
+          </div>
+        </section>
+        <section class="panel" id="previewPanel">
+          <h2>Session (preview)</h2>
+          <pre id="varState" class="mono">–</pre>
+          <div class="row"><button id="btnResetSession" type="button">Reset session</button><button id="btnTrace" type="button">Export trace</button></div>
+          <ol id="traceList" class="trace"></ol>
+        </section>
+        <section class="panel">
+          <h2>Validation</h2>
+          <ul id="validation" class="list validation"></ul>
+        </section>
+      </aside>
+    </div>
+  </div>
+  <input id="fileOpen" type="file" accept=".zip,.json,application/zip,application/json" hidden />
+  <input id="fileAsset" type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.svg,.glb,.sog,.ply,.spz" hidden />
+  <dialog id="reportDialog" aria-labelledby="reportTitle">
+    <h2 id="reportTitle">Viewer-only export report</h2>
+    <div id="reportBody"></div>
+    <div class="row"><button id="reportDownload" type="button">Download report JSON</button><button id="reportClose" type="button">Close</button></div>
+  </dialog>
+  <dialog id="draftDialog" aria-labelledby="draftTitle">
+    <h2 id="draftTitle">Unsaved work found</h2>
+    <p class="muted">The editor keeps a copy of unsaved changes in this browser. These experiences had changes that were never saved (for example the tab was closed or the browser crashed). Restoring puts them back as one step you can undo. Autosave is paused for an experience until you restore or discard its draft.</p>
+    <div id="draftList"></div>
+    <div class="row"><button id="draftClose" type="button">Decide later</button></div>
+  </dialog>
+  <dialog id="importDialog" aria-labelledby="importTitle">
+    <h2 id="importTitle">Import a Spirula scan</h2>
+    <p class="muted">Reads the Spirula output folder (never changes it), converts the Gaussian splat to SOG, builds a walk collider, renders top-down floor-plan backgrounds and creates a <strong>draft</strong> experience. Scale is estimated unless you enter one.</p>
+    <p id="importHelper" class="muted">Checking for the local helper…</p>
+    <form id="importForm" autocomplete="off">
+      <label class="field">Scan folder
+        <select id="importPick" aria-label="Detected Spirula scans"></select>
+      </label>
+      <label class="field">…or another folder (full path to the Spirula output folder or dataset)
+        <input id="importFrom" type="text" placeholder="C:\path\to\dataset\outputs\run" />
+      </label>
+      <div class="row wrap">
+        <label class="field grow">Title <input id="importTitleIn" type="text" maxlength="200" placeholder="My apartment" /></label>
+        <label class="field">Slug <input id="importSlug" type="text" maxlength="48" placeholder="auto" size="14" /></label>
+        <label class="field">Scale (m per scan unit) <input id="importScale" type="number" step="0.01" min="0.01" placeholder="estimate" size="8" /></label>
+      </div>
+      <label class="checks"><input id="importForce" type="checkbox" /> Replace an earlier import with the same slug</label>
+      <h3>Command-line equivalent</h3>
+      <pre id="importCmd" class="mono cmd"></pre>
+      <div class="row"><button id="importCopy" type="button">Copy command</button></div>
+      <pre id="importLog" class="mono log" hidden></pre>
+      <div class="row"><button id="importStart" type="button" class="primary">Import</button><button id="importClose" type="button">Close</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 2,
+  "id": "expLafayette",
+  "slug": "lafayette-apartment",
+  "title": "Lafayette Apartment",
+  "visibility": "published",
+  "legacyV1": {
+    "tourConfig": "config/tour.json"
+  },
+  "layers": [
+    {
+      "id": "interactions",
+      "name": "Interactions",
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "assets": [
+    {
+      "id": "v1SplatLight",
+      "kind": "splat",
+      "src": "experiences/lafayette-apartment/assets/scene.light.sog",
+      "mimeType": "application/octet-stream",
+      "label": "Light copy for phones (fewer Gaussians)",
+      "bytes": 4622607,
+      "sha256": "c6d481f59f5373bb98da15c8ba2274b287e95a78f69ab5b2f9921c3b3c1bbb16",
+      "metadata": {
+        "base": "site",
+        "lightOf": "v1Splat",
+        "keep": 0.35,
+        "shBands": 1,
+        "sourceSha256": "1ec4c9a53020f76fe8370ba5f6b99b9256a36acc000e3260077db5c00c3f5b07",
+        "note": "Phone quality, first pass: not yet measured on a phone."
+      }
+    }
+  ],
+  "scenes": [],
+  "variables": [],
+  "interactions": [],
+  "qualityProfiles": {
+    "desktop": {},
+    "xr": {},
+    "mobile": {
+      "splats": {
+        "v1Splat": "v1SplatLight"
+      }
+    }
+  }
+}

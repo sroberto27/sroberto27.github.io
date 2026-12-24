@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "title": "Experience library",
+  "experiences": [
+    {
+      "id": "expLafayette",
+      "slug": "lafayette-apartment",
+      "title": "Lafayette Apartment",
+      "summary": "Real Gaussian-splat scan: seven capture-grounded room viewpoints, a floor plan traced from the scan and approximate walk collision.",
+      "path": "experiences/lafayette-apartment/experience.json",
+      "visibility": "published"
+    },
+    {
+      "id": "expDemoGallery",
+      "slug": "demo-gallery",
+      "title": "Synthetic demo gallery",
+      "summary": "Obviously synthetic test scene (procedural splats, no scan data) used to exercise interactions, state and experience switching.",
+      "path": "experiences/demo-gallery/experience.json",
+      "visibility": "published"
+    },
+    {
+      "id": "scanLafayetteReingest",
+      "slug": "lafayette-reingest",
+      "title": "Lafayette re-ingest test",
+      "summary": "Imported Spirula scan (draft) · 999,999 Gaussians · scale given.",
+      "path": "experiences/lafayette-reingest/experience.json",
+      "visibility": "published"
+    },
+    {
+      "id": "expLafayetteEditable",
+      "slug": "lafayette-editable",
+      "title": "Lafayette Apartment (editable)",
+      "summary": "Editable copy of the real apartment scan: the same seven rooms, traced floor plan and walk collider as the original tour, open for editing.",
+      "path": "experiences/lafayette-editable/experience.json",
+      "visibility": "published"
+    }
+  ]
+}

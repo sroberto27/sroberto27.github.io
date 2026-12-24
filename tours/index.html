@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-site-root="./">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1523" />
+  <meta name="description" content="Library of self-hosted interactive 3D experiences" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23183b4c%22/%3E%3Cpath d=%22M16 5l11 11-11 11L5 16z%22 fill=%22%232fd3bf%22/%3E%3C/svg%3E" />
+  <title>3D Experiences | Library</title>
+  <script>
+    // V1 deep links (/?webgl, /?calibrate, /?legacy, #/experience/<slug>) keep working: forward
+    // them to the viewer before anything else loads. Static, no server rewrite needed.
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var hash = location.hash.match(/^#\/experience\/([a-z0-9][a-z0-9-]{0,63})$/);
+      var slug = q.get('experience') || (hash && hash[1]) || ((q.has('webgl') || q.has('calibrate') || q.has('legacy')) ? 'lafayette-apartment' : null);
+      if (!slug || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(slug)) return;
+      var next = new URLSearchParams();
+      next.set('experience', slug);
+      ['webgl', 'calibrate'].forEach(function (k) { if (q.has(k)) next.set(k, q.get(k)); });
+      location.replace('viewer/?' + next.toString().replace(/=(&|$)/g, '$1'));
+    })();
+  </script>
+  <script type="module" crossorigin src="./assets/index-Bd32LI8A.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/session-LByxjEfu.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-dwcSpMF9.css">
+</head>
+<body>
+  <div class="library">
+    <header class="lib-head">
+      <div class="lib-identity">
+        <div class="lib-logo" aria-hidden="true">◈</div>
+        <div><h1 id="libTitle">Experience library</h1><p>Self-hosted Gaussian-splat experiences · static site, no account</p></div>
+      </div>
+      <a id="editorLink" class="lib-btn" href="editor/" hidden>Open editor (local)</a>
+    </header>
+    <main>
+      <p id="libStatus" class="lib-status" role="status">Loading the library…</p>
+      <ul id="libList" class="lib-list" aria-label="Experiences"></ul>
+      <p class="lib-foot">The original V1 apartment tour page is kept for comparison at <a href="v1.html" id="v1Link">v1.html</a>.</p>
+    </main>
+  </div>
+</body>
+</html>

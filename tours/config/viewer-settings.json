@@ -1,0 +1,255 @@
+{
+  "version": 2,
+  "tonemapping": "linear",
+  "highPrecisionRendering": false,
+  "background": {
+    "color": [
+      0.05,
+      0.07,
+      0.1
+    ]
+  },
+  "postEffectSettings": {
+    "sharpness": {
+      "enabled": false,
+      "amount": 0
+    },
+    "bloom": {
+      "enabled": false,
+      "intensity": 0.1,
+      "blurLevel": 2
+    },
+    "grading": {
+      "enabled": false,
+      "brightness": 1,
+      "contrast": 1,
+      "saturation": 1,
+      "tint": [
+        1,
+        1,
+        1
+      ]
+    },
+    "vignette": {
+      "enabled": false,
+      "intensity": 0.5,
+      "inner": 0.3,
+      "outer": 0.75,
+      "curvature": 1
+    },
+    "fringing": {
+      "enabled": false,
+      "intensity": 0.5
+    }
+  },
+  "cameras": [
+    {
+      "initial": {
+        "position": [
+          -1.302,
+          1.581,
+          1.023
+        ],
+        "target": [
+          -1.023,
+          1.023,
+          -3.488
+        ],
+        "fov": 75
+      }
+    }
+  ],
+  "animTracks": [],
+  "annotations": [
+    {
+      "position": [
+        -1.162,
+        0.698,
+        0.233
+      ],
+      "title": "Main entry",
+      "text": "Just inside the front door. Facing in, the bathroom is on your right and the wood-plank bedroom wall with its sliding barn door is on your left; the kitchen is at the far end.",
+      "camera": {
+        "initial": {
+          "position": [
+            -1.302,
+            1.581,
+            1.023
+          ],
+          "target": [
+            -1.023,
+            1.023,
+            -3.488
+          ],
+          "fov": 75
+        }
+      },
+      "extras": {
+        "id": "entry"
+      }
+    },
+    {
+      "position": [
+        -1.488,
+        0.698,
+        -0.837
+      ],
+      "title": "Living area",
+      "text": "Open circulation space between the entry and the kitchen, looking back toward the front door and window.",
+      "camera": {
+        "initial": {
+          "position": [
+            -1.488,
+            1.581,
+            -1.953
+          ],
+          "target": [
+            -1.395,
+            0.93,
+            1.535
+          ],
+          "fov": 75
+        }
+      },
+      "extras": {
+        "id": "living"
+      }
+    },
+    {
+      "position": [
+        -0.558,
+        0.93,
+        -3.72
+      ],
+      "title": "Kitchen",
+      "text": "L-shaped kitchenette: stove on the back wall, sink on the right-hand wall, fridge and pantry to the left.",
+      "camera": {
+        "initial": {
+          "position": [
+            -1.627,
+            1.581,
+            -2.697
+          ],
+          "target": [
+            0.372,
+            0.884,
+            -3.813
+          ],
+          "fov": 75
+        }
+      },
+      "extras": {
+        "id": "kitchen"
+      }
+    },
+    {
+      "position": [
+        -4.882,
+        0.698,
+        -0.233
+      ],
+      "title": "Bedroom",
+      "text": "Bedroom with two tall, narrow front windows. The sliding barn door opens to the living area; the closets are through the doorway on the back wall.",
+      "camera": {
+        "initial": {
+          "position": [
+            -6.324,
+            1.581,
+            1.116
+          ],
+          "target": [
+            -3.255,
+            0.837,
+            -1.162
+          ],
+          "fov": 75
+        }
+      },
+      "extras": {
+        "id": "bedroom"
+      }
+    },
+    {
+      "position": [
+        0.791,
+        0.698,
+        -1.023
+      ],
+      "title": "Bathroom",
+      "text": "Bathroom off the entry: pedestal sink and toilet, shower stall toward the front of the unit. Narrow room; the reconstruction is rougher here.",
+      "camera": {
+        "initial": {
+          "position": [
+            0.837,
+            1.488,
+            -0.279
+          ],
+          "target": [
+            0.744,
+            0.651,
+            -1.953
+          ],
+          "fov": 80
+        }
+      },
+      "extras": {
+        "id": "bathroom"
+      }
+    },
+    {
+      "position": [
+        -4.882,
+        0.698,
+        -3.069
+      ],
+      "title": "Large closet / workbench",
+      "text": "Walk-in closet reached from the bedroom, with a shelf and hanging rod.",
+      "camera": {
+        "initial": {
+          "position": [
+            -4.278,
+            1.581,
+            -2.604
+          ],
+          "target": [
+            -5.673,
+            0.791,
+            -3.441
+          ],
+          "fov": 80
+        }
+      },
+      "extras": {
+        "id": "large-closet"
+      }
+    },
+    {
+      "position": [
+        -6.51,
+        0.698,
+        -2.976
+      ],
+      "title": "Small closet / bicycles",
+      "text": "Small closet through the wood-framed opening at the side of the large closet.",
+      "camera": {
+        "initial": {
+          "position": [
+            -5.859,
+            1.581,
+            -2.976
+          ],
+          "target": [
+            -6.836,
+            0.698,
+            -2.883
+          ],
+          "fov": 80
+        }
+      },
+      "extras": {
+        "id": "small-closet"
+      }
+    }
+  ],
+  "startMode": "default"
+}

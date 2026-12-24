@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-site-root="../">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1523" />
+  <meta name="description" content="Self-hosted interactive 3D experience viewer (Gaussian splats)" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23183b4c%22/%3E%3Cpath d=%22M16 5l11 11-11 11L5 16z%22 fill=%22%232fd3bf%22/%3E%3C/svg%3E" />
+  <title>3D Experience | Viewer</title>
+  <script type="module" crossorigin src="../assets/viewer-BMKWemp9.js"></script>
+  <link rel="modulepreload" crossorigin href="../assets/session-LByxjEfu.js">
+  <link rel="stylesheet" crossorigin href="../assets/viewer-BLdY4V_M.css">
+  <link rel="stylesheet" crossorigin href="../assets/viewer-CMH-rBLG.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="toolbar">
+      <div class="identity">
+        <a class="logo" id="libraryLink" href="../" title="Back to the experience library" aria-label="Back to the experience library">◈</a>
+        <div class="identity-text"><strong id="tourTitle">Loading…</strong><small id="tourSubtitle">Gaussian-splat experience · self-hosted</small></div>
+      </div>
+      <div class="toolbar-actions">
+        <span id="loadStatus" class="status" role="status" aria-live="polite">Starting…</span>
+        <label class="quality" id="qualityWrap" hidden title="Scan detail. Light loads faster and runs smoother on phones (first guess, not yet measured on a phone)">
+          <span class="sr-only">Quality</span>
+          <select id="quality" class="btn secondary">
+            <option value="auto">Auto</option>
+            <option value="full">Full</option>
+            <option value="light">Light</option>
+          </select>
+        </label>
+        <button id="toggleMap" type="button" class="btn secondary" aria-expanded="false" aria-controls="mapPanel">Map</button>
+        <button id="enterVR" type="button" class="btn accent" disabled>Enter VR</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage" aria-label="Interactive 3D scene">
+        <div id="viewer" class="viewer" aria-label="3D scene"></div>
+        <div id="sceneFade" class="scene-fade" aria-hidden="true"></div>
+        <section id="tourBar" class="tour-bar" hidden aria-label="Guided tour">
+          <div class="tour-controls">
+            <button id="tourBack" type="button" class="btn glass" aria-label="Previous stop">◀</button>
+            <button id="tourPlay" type="button" class="btn accent" aria-label="Play the guided tour">▶ Guided tour</button>
+            <button id="tourNext" type="button" class="btn glass" aria-label="Next stop">▶▶</button>
+            <span id="tourStep" class="tour-step" aria-live="polite"></span>
+          </div>
+          <p id="tourCaption" class="tour-caption" aria-live="polite"></p>
+        </section>
+
+        <div id="progress" class="progress" hidden><div id="progressBar" class="progress-bar"></div></div>
+
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">◈</div>
+          <h1 id="emptyTitle">Loading the 3D scene…</h1>
+          <p id="emptyText">Rendered from a Gaussian-splat file. Large scans can take a while to download.</p>
+        </div>
+
+        <div class="mode-tools" role="toolbar" aria-label="View modes">
+          <button id="overview" type="button" class="btn glass" disabled title="Orbit view of the whole scene">Overview</button>
+          <button id="flyMode" type="button" class="btn glass" disabled title="Free-fly camera">Fly</button>
+          <button id="walkMode" type="button" class="btn glass" disabled>Walk</button>
+          <button id="resetCamera" type="button" class="btn glass" disabled title="Back to the start view of the current mode">Reset</button>
+        </div>
+
+        <div id="mapPanel" class="map-panel" hidden>
+          <div class="map-head">
+            <strong>Floor plan</strong>
+            <span title="Outline traced by hand from a top-down render of the scan; not an architectural survey.">traced from scan · approx.</span>
+            <button id="closeMap" type="button" class="icon-btn" aria-label="Close floor plan">✕</button>
+          </div>
+          <div id="floorTabs" class="floor-tabs" role="tablist" aria-label="Floors" hidden></div>
+          <div class="minimap" id="minimap">
+            <img id="planBackground" class="plan-bg" alt="" hidden />
+            <img id="planImage" alt="Approximate floor plan traced from the 3D scan, with room markers" />
+            <div id="mapPins" class="map-pins"></div>
+            <div id="youAreHere" class="you-are-here" hidden aria-hidden="true"><span class="cone"></span><span class="dot"></span></div>
+          </div>
+          <p class="map-foot">Tap a numbered marker to jump to that room. Teal dot = your camera.</p>
+        </div>
+
+        <section id="infoPanel" class="info-panel" hidden aria-live="polite" aria-labelledby="infoPanelTitle">
+          <button id="infoClose" type="button" class="icon-btn" aria-label="Close">✕</button>
+          <strong id="infoPanelTitle"></strong>
+          <img id="infoPanelImage" alt="" hidden />
+          <p id="infoPanelText"></p>
+        </section>
+      </section>
+
+      <aside id="sidebar" class="sidebar" aria-label="Tour navigation">
+        <div class="sidebar-head"><h2 id="roomsHeading">Rooms</h2></div>
+        <nav id="roomList" class="room-list" aria-label="Viewpoints"></nav>
+        <div id="roomInfo" class="room-info" aria-live="polite">
+          <strong id="roomInfoTitle">Welcome</strong>
+          <p id="roomInfoText">Pick a room to move there. Drag to look around; pinch or scroll to zoom.</p>
+          <div id="roomLinks" class="room-links" hidden aria-label="Go next"></div>
+        </div>
+        <div id="detailMessage" class="detail-message" aria-live="polite"></div>
+        <details class="reality" id="aboutLegacy" hidden>
+          <summary>About this scan</summary>
+          <ul>
+            <li>Rendered from a real Gaussian-splat reconstruction of the apartment.</li>
+            <li>Scale is <em>estimated</em> (~4.65 m per scan unit, from kitchen-counter height). Don't use the scan for measurements.</li>
+            <li>Walk-mode collision comes from a coarse 5 cm voxel model of the scan, so it is approximate.</li>
+            <li>"Overview" is an orbit view of the scan, not a measured dollhouse model.</li>
+          </ul>
+        </details>
+        <details class="reality" id="aboutExperience" hidden>
+          <summary>About this experience</summary>
+          <ul id="aboutList"></ul>
+        </details>
+        <section id="calibrationPanel" class="calibration" hidden>
+          <h2>Calibration</h2>
+          <p>Move the camera to the view you want, then copy this entry into <code>calibration/viewpoints.json</code> and run <code>npm run calibrate</code>. The position is in Spirula scene units.</p>
+          <pre id="calibrationPose">–</pre>
+          <button id="copyPose" type="button" class="btn secondary">Copy viewpoint JSON</button>
+        </section>
+      </aside>
+    </main>
+  </div>
+</body>
+</html>
