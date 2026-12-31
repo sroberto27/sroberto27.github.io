@@ -33,6 +33,14 @@
       "summary": "Editable copy of the real apartment scan: the same seven rooms, traced floor plan and walk collider as the original tour, open for editing.",
       "path": "experiences/lafayette-editable/experience.json",
       "visibility": "published"
+    },
+    {
+      "id": "scanApartment360Dec30",
+      "slug": "apartment-360-dec-30",
+      "title": "Apartment 360, December 30",
+      "summary": "Furnished apartment from one 360 video: nine viewpoints, floor plan and walking. Sizes are estimated.",
+      "path": "experiences/apartment-360-dec-30/experience.json",
+      "visibility": "published"
     }
   ]
 }

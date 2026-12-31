@@ -1,0 +1,439 @@
+{
+  "schemaVersion": 2,
+  "id": "scanApartment360Dec30",
+  "slug": "apartment-360-dec-30",
+  "title": "Apartment 360, December 30",
+  "description": "Walk-through of the furnished apartment, made from one 360 video on December 30, 2026 with Pano2Space. Sizes are estimated by the software, not measured.",
+  "visibility": "published",
+  "world": {
+    "units": "meters",
+    "upAxis": "Y",
+    "handedness": "right",
+    "calibrated": false,
+    "calibrationNotes": "Made by Pano2Space from a 360 video; +Y up, metres. The size is estimated from the video, not measured."
+  },
+  "defaultSceneId": "main",
+  "layers": [
+    {
+      "id": "interactions",
+      "name": "Interactions",
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": "media",
+      "name": "Media",
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "assets": [
+    {
+      "id": "scan",
+      "kind": "splat",
+      "src": "assets/scene.sog",
+      "label": "Scan (3D scene from Pano2Space)",
+      "mimeType": "application/octet-stream",
+      "bytes": 7560324
+    },
+    {
+      "id": "collider",
+      "kind": "collision",
+      "src": "assets/scene.voxel.json",
+      "label": "Walk collider (5 cm voxels from the splat, approximate)",
+      "mimeType": "application/json"
+    },
+    {
+      "id": "scanLight",
+      "kind": "splat",
+      "src": "assets/scene.light.sog",
+      "mimeType": "application/octet-stream",
+      "label": "Light copy for phones (fewer Gaussians)",
+      "bytes": 2682262,
+      "sha256": "da98f2077c4c291a4a67437bed01cc739a6e9b90bce7b83a24266a4ad6888bce",
+      "metadata": {
+        "lightOf": "scan",
+        "keep": 0.35,
+        "shBands": 1,
+        "sourceSha256": "2e09e082990b3d38fb87b6b2ca7be871e8204e0c831355dc8ae054e973ffe37b",
+        "note": "Phone quality, first pass: not yet measured on a phone."
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "main",
+      "name": "Apartment 360, December 30",
+      "kind": "splat3d",
+      "render": {
+        "splatAssetId": "scan",
+        "collisionAssetId": "collider"
+      },
+      "entities": [],
+      "navigation": {
+        "waypoints": [
+          {
+            "id": "s00",
+            "label": "Living room",
+            "description": "Middle of the main room.",
+            "position": [
+              0.101,
+              1.473,
+              -0.531
+            ],
+            "rotation": [
+              -0.035265,
+              -0.737891,
+              -0.038671,
+              0.672887
+            ],
+            "fov": 75,
+            "calibrated": true,
+            "collisionValidated": false
+          },
+          {
+            "id": "s07",
+            "label": "Front door",
+            "description": "Couch, window and front door.",
+            "position": [
+              2.391,
+              1.508,
+              -0.196
+            ],
+            "rotation": [
+              -0.044683,
+              0.519923,
+              0.027248,
+              0.852608
+            ],
+            "fov": 75,
+            "calibrated": true,
+            "collisionValidated": false
+          },
+          {
+            "id": "s08",
+            "label": "Dining table",
+            "description": "Table next to the kitchen.",
+            "position": [
+              -2.469,
+              1.434,
+              -1.106
+            ],
+            "rotation": [
+              -0.039397,
+              -0.657378,
+              -0.034452,
+              0.751742
+            ],
+            "fov": 75,
+            "calibrated": true,
+            "collisionValidated": false
+          },
+          {
+            "id": "s06",
+            "label": "Kitchen",
+            "description": "Stove, counter and sink.",
+            "position": [
+              -0.317,
+              1.927,
+              -2.31
+            ],
+            "rotation": [
+              -0.050828,
+              0.237999,
+              0.012473,
+              0.969854
+            ],
+            "fov": 75,
+            "calibrated": true,
+            "collisionValidated": false
+          },
+          {
+            "id": "s04",
+            "label": "Bedroom door",
+            "description": "Between the main room and the bedroom.",
+            "position": [
+              -0.142,
+              1.405,
+              0.457
+            ],
+            "rotation": [
+              -0.004179,
+              -0.995441,
+              -0.052169,
+              0.079735
+            ],
+            "fov": 75,
+            "calibrated": true,
+            "collisionValidated": false
+          },
+          {
+            "id": "s01",
+            "label": "Bedroom",
+            "description": "Middle of the bedroom.",
+            "position": [
+              0.063,
+              1.293,
+              3.052
+            ],
+            "rotation": [
+              -0.052134,
+              -0.087718,
+              -0.004597,
+              0.99477
+            ],
+            "fov": 75,
+            "calibrated": true,
+            "collisionValidated": false
+          },
+          {
+            "id": "s05",
+            "label": "Closet door",
+            "description": "Between the bedroom and the closet.",
+            "position": [
+              -1.37,
+              1.725,
+              2.569
+            ],
+            "rotation": [
+              -0.041993,
+              0.595993,
+              0.031235,
+              0.801282
+            ],
+            "fov": 75,
+            "calibrated": true,
+            "collisionValidated": false
+          },
+          {
+            "id": "s02",
+            "label": "Closet",
+            "description": "Desk and clothes.",
+            "position": [
+              -2.481,
+              1.275,
+              2.169
+            ],
+            "rotation": [
+              -0.052312,
+              -0.030154,
+              -0.00158,
+              0.998174
+            ],
+            "fov": 75,
+            "calibrated": true,
+            "collisionValidated": false
+          },
+          {
+            "id": "s03",
+            "label": "Bathroom",
+            "description": "Small bathroom with shelf, sink and shower.",
+            "position": [
+              2.154,
+              1.778,
+              -2.855
+            ],
+            "rotation": [
+              -0.042559,
+              0.581212,
+              0.03046,
+              0.812067
+            ],
+            "fov": 75,
+            "calibrated": true,
+            "collisionValidated": false
+          }
+        ],
+        "startWaypointId": "s00",
+        "floorPlanCalibrated": true,
+        "floorPlan": {
+          "bounds": {
+            "x": [
+              -3.627,
+              4.356
+            ],
+            "z": [
+              -5.008,
+              5.778
+            ]
+          },
+          "rooms": [
+            {
+              "id": "living",
+              "label": "Living room and kitchen",
+              "polygon": [
+                [
+                  -1.697,
+                  -4.658
+                ],
+                [
+                  -2.986,
+                  -0.713
+                ],
+                [
+                  2.717,
+                  1.151
+                ],
+                [
+                  3.603,
+                  -1.558
+                ],
+                [
+                  -0.057,
+                  -2.754
+                ],
+                [
+                  0.347,
+                  -3.99
+                ]
+              ],
+              "color": "#26384a"
+            },
+            {
+              "id": "bedroom",
+              "label": "Bedroom",
+              "polygon": [
+                [
+                  -0.607,
+                  0.538
+                ],
+                [
+                  -1.865,
+                  4.387
+                ],
+                [
+                  1.319,
+                  5.428
+                ],
+                [
+                  2.577,
+                  1.578
+                ]
+              ],
+              "color": "#22374f"
+            },
+            {
+              "id": "closet",
+              "label": "Closet",
+              "polygon": [
+                [
+                  -2.693,
+                  0.803
+                ],
+                [
+                  -3.221,
+                  2.419
+                ],
+                [
+                  -2.936,
+                  2.512
+                ],
+                [
+                  -3.277,
+                  3.558
+                ],
+                [
+                  -2.612,
+                  3.775
+                ],
+                [
+                  -2.255,
+                  2.682
+                ],
+                [
+                  -1.684,
+                  2.868
+                ],
+                [
+                  -1.172,
+                  1.3
+                ]
+              ],
+              "color": "#2a3248"
+            },
+            {
+              "id": "bathroom",
+              "label": "Bathroom",
+              "polygon": [
+                [
+                  0.537,
+                  -3.928
+                ],
+                [
+                  0.288,
+                  -3.167
+                ],
+                [
+                  0.764,
+                  -3.012
+                ],
+                [
+                  0.733,
+                  -2.917
+                ],
+                [
+                  3.727,
+                  -1.938
+                ],
+                [
+                  4.006,
+                  -2.794
+                ]
+              ],
+              "color": "#33304b"
+            }
+          ],
+          "openings": [
+            {
+              "a": [
+                2.057,
+                -2.3
+              ],
+              "b": [
+                2.484,
+                -2.16
+              ],
+              "kind": "door",
+              "label": "Bathroom door"
+            },
+            {
+              "a": [
+                -0.252,
+                0.417
+              ],
+              "b": [
+                0.223,
+                0.572
+              ],
+              "kind": "door",
+              "label": "Bedroom door"
+            },
+            {
+              "a": [
+                -1.379,
+                2.337
+              ],
+              "b": [
+                -1.565,
+                2.907
+              ],
+              "kind": "door",
+              "label": "Closet doorway"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "variables": [],
+  "interactions": [],
+  "qualityProfiles": {
+    "desktop": {},
+    "xr": {},
+    "mobile": {
+      "splats": {
+        "scan": "scanLight"
+      }
+    }
+  }
+}
