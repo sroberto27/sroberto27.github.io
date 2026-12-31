@@ -1,19 +1,20 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Capture test G1</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Capture guide</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0f1418;color:#e8eef2;font:16px/1.45 system-ui,sans-serif}main{max-width:560px;margin:auto;padding:18px 16px 60px}h1{font-size:22px;margin:4px 0 2px}h2{font-size:17px;margin:26px 0 8px}p{margin:8px 0}.dim{color:#9fb0bb;font-size:14px}
 ul{list-style:none;margin:0;padding:0}#checks li{padding:9px 0 9px 28px;border-bottom:1px solid #24303a;position:relative}#checks li:before{content:"…";position:absolute;left:2px;font-weight:700}#checks .ok:before{content:"✓";color:#5fd39a}#checks .no:before{content:"✕";color:#ff8a7a}#checks .so:before{content:"!";color:#ffc857;left:6px}
 button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 18px;min-height:48px;background:#2fa87a;color:#04130d}button.quiet{background:#26333d;color:#e8eef2}button:disabled{opacity:.45}#go{width:100%;margin-top:18px;font-size:18px}.rec{background:#182129;border-radius:12px;padding:12px;margin:10px 0}.rec div{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#say{margin-top:12px;padding:12px;border-radius:10px;background:#3a2420;color:#ffd9d2}[hidden]{display:none!important}
-#hud{position:fixed;inset:0;pointer-events:none;background:transparent}#hud>*{pointer-events:auto}#top{position:absolute;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));background:#0f1418d9;border-radius:12px;padding:10px 12px;font-size:15px;font-variant-numeric:tabular-nums}#warn{color:#ffc857;font-weight:600}#low{position:absolute;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:14px}#recb{background:#e5484d;color:#fff;min-width:170px;font-size:18px}
+#hud{position:fixed;inset:0;pointer-events:none;background:transparent}#hud>*{pointer-events:auto}#top{position:absolute;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));background:#0f1418d9;border-radius:12px;padding:10px 12px;font-size:15px;font-variant-numeric:tabular-nums}#warn{color:#ffc857;font-weight:600}#low{position:absolute;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:14px}#recb{background:#e5484d;color:#fff;min-width:130px;font-size:18px}#bar{height:8px;border-radius:4px;background:#d64541;margin:7px 0 5px;overflow:hidden;display:flex}#bar i{display:block;height:100%}#bg{background:#3cb46e}#by{background:#f0be3c}#tip{position:absolute;left:10px;right:10px;bottom:calc(max(26px,env(safe-area-inset-bottom)) + 66px);background:#ffc857;color:#1c1400;border-radius:12px;padding:12px 14px;font-size:19px;font-weight:700;text-align:center;pointer-events:none}#tip.bad{background:#e5484d;color:#fff}.key{font-size:15px}.key li{padding:4px 0 4px 30px;position:relative}.key i{position:absolute;left:0;top:7px;width:20px;height:16px;border-radius:4px}.key .r{background:repeating-linear-gradient(90deg,#d64541 0 2px,#d6454188 2px 5px)}.key .y{background:repeating-linear-gradient(90deg,#f0be3c 0 2px,#f0be3c66 2px 10px)}.key .g{background:#3cb46e55;border:1px solid #3cb46e}
 </style></head><body>
-<main id="home"><h1>Capture test G1</h1><p class="dim">Records the camera picture while augmented reality runs, plus the camera path, the lens value and the depth. Everything stays on this phone.</p>
+<main id="home"><h1>Capture guide</h1><p class="dim">Films your rooms and shows what is still missing. Everything stays on this phone.</p>
+<ul class="key"><li><i class="r"></i><b>Red, tight net:</b> not filmed yet</li><li><i class="y"></i><b>Yellow:</b> filmed, but needs more positions, or go closer</li><li><i class="g"></i><b>Green, thin net:</b> filmed well</li></ul><p class="dim">The net is rough and only guides you. Mirrors, windows and blank walls can have holes or errors.</p>
 <h2>Can this phone do it?</h2><ul id="checks"></ul><button id="go" disabled>Start camera</button><div id="say" role="alert" hidden></div>
 <h2>Recordings on this phone</h2><div id="list"><p class="dim">None yet.</p></div><p class="dim" id="room"></p></main>
-<div id="hud" hidden><div id="top"><div id="l1">Starting…</div><div id="l2"></div><div id="warn"></div></div><div id="low"><button id="recb" disabled>Record</button><button id="out" class="quiet">Close</button></div></div>
+<div id="hud" hidden><div id="top"><div id="l1">Starting…</div><div id="l2"></div><div id="cover" hidden><div id="bar"><i id="bg"></i><i id="by"></i></div><div id="l3"></div></div><div id="warn"></div></div><div id="tip" role="status" hidden></div><div id="low"><button id="recb" disabled>Record</button><button id="gb" class="quiet" aria-pressed="true">Guide on</button><button id="out" class="quiet">Close</button></div></div>
 <canvas id="cam" width="16" height="16" hidden></canvas>
 <script>
 "use strict";
-const $=i=>document.getElementById(i),VERSION="g1-2",MBPS=30,DEPTH_MS=500,STILL_MS=10000;
+const $=i=>document.getElementById(i),VERSION="g3-1",MBPS=30,DEPTH_MS=500,STILL_MS=10000;
 const say=t=>{$("say").textContent=t;$("say").hidden=!t};
 // ---------------------------------------------------------------- storage worker: writes in place, so a crash keeps what was filmed
 const WORKER=`let dir,H={},pos={};const top=async()=>(await navigator.storage.getDirectory()).getDirectoryHandle("captures",{create:true});
@@ -57,30 +58,91 @@ async function start(){
   try{space=await S.requestReferenceSpace("local-floor")}catch(e){space=await S.requestReferenceSpace("local")}
   S.addEventListener("end",()=>{const s=S;S=null;stop("camera closed").then(()=>{$("hud").hidden=true;$("home").hidden=false;$("go").disabled=false;list()})});
   S.addEventListener("visibilitychange",()=>{if(R)R.events.push([Math.round(performance.now()-R.t0),S?S.visibilityState:"ended"])});
-  $("hud").hidden=false;$("home").hidden=true;$("l1").textContent="Move the phone slowly…";stat.t=0;S.requestAnimationFrame(tick)
+  clearGuide();if(space.addEventListener)space.addEventListener("reset",()=>{if(R)R.events.push([Math.round(performance.now()-R.t0),"space reset"]);clearGuide()});if(!Q.on&&Q.off)guideOn();guideWorker();$("hud").hidden=false;$("home").hidden=true;$("l1").textContent="Move the phone slowly…";stat.t=0;S.requestAnimationFrame(tick)
  }catch(e){if(S){try{await S.end()}catch(x){}}S=null;$("go").disabled=false;say(e.name==="NotAllowedError"?"Camera or AR was not allowed. Tap “Start camera” again and allow both.":"Could not start: "+e.name+": "+e.message)}
 }
 function tick(t,fr){
- const s=fr.session;s.requestAnimationFrame(tick);const L=s.renderState.baseLayer;gl.bindFramebuffer(gl.FRAMEBUFFER,L.framebuffer);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
- stat.n++;if(t-stat.t>1000){if(stat.t){stat.fps=stat.n*1000/(t-stat.t);if(R)R.fps.push(+stat.fps.toFixed(1))}stat.n=0;stat.t=t;hud()}
+ const s=fr.session;s.requestAnimationFrame(tick);const L=s.renderState.baseLayer;gl.bindFramebuffer(gl.FRAMEBUFFER,L.framebuffer);gl.clearColor(0,0,0,0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ stat.n++;if(t-stat.t>1000){if(stat.t){stat.fps=stat.n*1000/(t-stat.t);if(R)R.fps.push(+stat.fps.toFixed(1));pace()}stat.n=0;stat.t=t;hud()}
  const pose=fr.getViewerPose(space);stat.lost=!pose;if(!pose){if(R)R.lost++;return}
  const v=pose.views.find(x=>x.camera);stat.cam=v?v.camera.width+" x "+v.camera.height:"no picture";if(!v)return;
  stat.w=v.camera.width;stat.h=v.camera.height;stat.depth=false;let dep=null;try{dep=fr.getDepthInformation?fr.getDepthInformation(v):null}catch(e){}if(dep)stat.depth=dep.width+" x "+dep.height;
- if(!busy)$("recb").disabled=false;if(!R||!R.on)return;
- if(t-R.last<20)return;if(R.enc.encodeQueueSize>6){R.drop++;return}
+ if(!busy)$("recb").disabled=false;const us=R&&R.on?record(t,v,pose,dep):null;
+ try{guide(t,v,dep,L,us)}catch(e){guideOff("Guide stopped: "+e.message)}
+}
+function record(t,v,pose,dep){
+ if(t-R.last<20)return null;if(R.enc.encodeQueueSize>6){R.drop++;return null}
  try{
-  const tex=bind.getCameraImage(v.camera);if(!tex){R.drop++;return}
+  const tex=bind.getCameraImage(v.camera);if(!tex){R.drop++;return null}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,R.w,R.h);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.useProgram(prog);gl.bindVertexArray(vao);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindTexture(gl.TEXTURE_2D,null);
   if(R.first===null)R.first=t;const us=Math.round((t-R.first)*1000),f=new VideoFrame(cam,{timestamp:us}),i=R.i++;R.enc.encode(f,{keyFrame:i%30===0});
   if(t-R.still>STILL_MS){R.still=t;still(f.clone(),i)}f.close();
   const p=v.transform.position,q=v.transform.orientation,o={i,us,p:[p.x,p.y,p.z].map(x=>+x.toFixed(5)),q:[q.x,q.y,q.z,q.w].map(x=>+x.toFixed(6))};if(pose.emulatedPosition)o.e=1;const P=Array.from(v.projectionMatrix,x=>+x.toFixed(6)),k=P.join();if(k!==R.P){R.P=k;o.P=P}
   if(dep&&t-R.dt>DEPTH_MS){R.dt=t;const b=dep.data.slice(0),l=b.byteLength;o.d={at:R.dp,n:l,w:dep.width,h:dep.height,m:dep.rawValueToMeters,u:Array.from(dep.normDepthBufferFromNormView.matrix,x=>+x.toFixed(6))};R.dp+=l;R.maps++;tell({op:"add",file:"depth.bin",data:new Uint8Array(b)},[b])}
-  tell({op:"line",text:JSON.stringify(o)+"\n"});R.last=t;R.end=t;if(i%60===59)tell({op:"flush"})
- }catch(e){fail("Recording stopped: "+e.message);stop("error: "+e.message)}
+  tell({op:"line",text:JSON.stringify(o)+"\n"});R.last=t;R.end=t;if(i%60===59)tell({op:"flush"});return us
+ }catch(e){fail("Recording stopped: "+e.message);stop("error: "+e.message);return null}
 }
+// ---------------------------------------------------------------- guide: rough mesh, what is filmed well, warnings (the thinking is in guide.js)
+const TIPS={loose:["Go back: this part isn’t connected. Turn slowly towards something you already filmed.",1],fast:["Too fast: move and turn slower",0],blur:["Blurry: hold the phone steadier",0],dark:["Too dark: turn on more light",0],close:["Too close: step back",0],blank:["Mostly blank wall: show an edge, a door or furniture too",0]};
+const Q={on:true,w:null,ep:0,busy:false,gap:250,last:-1e9,slow:0,base:0,secs:0,drop:0,tip:"",tipAt:0,sum:[0,0,0],ms:0,blocks:new Map(),turn:0,move:0,p:null,end:null,job:null,off:""};
+function guideWorker(){if(Q.w)return Q.w;Q.w=new Worker("guide.js");Q.w.onerror=()=>guideOff("Guide could not be loaded");Q.w.onmessage=e=>{const m=e.data;if(m.op==="error"){Q.busy=false;guideOff("Guide stopped: "+m.text.split("\n")[0]);if(R)R.events.push(["guide",m.text]);if(Q.end)Q.end(null)}else if(m.op==="end"){if(Q.end)Q.end(m)}else{Q.busy=false;if(m.ep!==Q.ep||!S)return;Q.ms=m.ms;Q.sum=m.sum;for(const b of m.blocks)upload(b);const t=performance.now();if(m.warn!==Q.tip&&(m.warn||t-Q.tipAt>1500)&&(t-Q.tipAt>1500||!Q.tip||m.warn==="loose")){Q.tip=m.warn;Q.tipAt=t;tip()}else if(m.warn===Q.tip&&m.warn)Q.tipAt=t}};return Q.w}
+function tip(){const x=Q.on&&TIPS[Q.tip];$("tip").hidden=!x;if(x){$("tip").textContent=x[0];$("tip").className=x[1]?"bad":""}}
+function guideOff(why){Q.on=false;Q.off=why||"";Q.tip="";tip();$("gb").textContent="Guide off";$("gb").setAttribute("aria-pressed","false");if(R)R.events.push([Math.round(performance.now()-R.t0),"guide off: "+(why||"button")]);hud()}
+function guideOn(){Q.on=true;Q.off="";Q.gap=250;Q.slow=0;$("gb").textContent="Guide on";$("gb").setAttribute("aria-pressed","true");hud()}
+function clearGuide(){Q.ep++;Q.busy=false;for(const b of Q.blocks.values())drop(b);Q.blocks.clear();Q.sum=[0,0,0];Q.p=null;Q.base=0;Q.secs=0;Q.slow=0;Q.gap=250;Q.tip="";tip();if(Q.job){gl.deleteSync(Q.job.s);Q.job=null}if(Q.w)Q.w.postMessage({op:"clear"})}
+// the video goes first: when the phone gets slow the guide thinks less often, and in the end pauses
+function pace(){Q.secs++;if(Q.secs<=5){Q.base=Math.max(Q.base,Math.min(30,stat.fps));return}if(!Q.on)return;const d=R?R.drop:0,bad=stat.fps<.8*Q.base||d>Q.drop;Q.drop=d;Q.slow=bad?Q.slow+1:Math.max(0,Q.slow-1);if(Q.slow>=3){Q.slow=0;if(Q.gap<1000){Q.gap*=2;if(R)R.events.push([Math.round(performance.now()-R.t0),"guide every "+Q.gap+" ms"])}else guideOff("Guide paused so the video keeps its speed")}}
+function shader(vs,fs){const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,vs));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)||gl.getShaderInfoLog(gl.getAttachedShaders(p)[1]));return p}
+let mp,sp,mu,su;const FULL="#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;gl_Position=vec4(p*2.-1.,0.,1.);}";
+function guideGl(){
+ if(mp)return;mp=shader("#version 300 es\nprecision highp float;layout(location=0) in vec4 a;uniform mat4 m;out vec3 p;out float s;void main(){p=a.xyz;s=a.w;gl_Position=m*vec4(a.xyz,1.);}",
+ `#version 300 es
+ precision highp float;in vec3 p;in float s;out vec4 o;
+ float net(vec3 n,float d){vec3 q=p/d,w=max(fwidth(q),vec3(1e-4)),l=1.-smoothstep(vec3(.6),vec3(1.8),abs(fract(q-.5)-.5)/w);l*=step(abs(n),vec3(.7));l*=1.-smoothstep(.25,.6,w);return max(l.x,max(l.y,l.z));}
+ void main(){vec3 n=normalize(cross(dFdx(p),dFdy(p)));float y=smoothstep(.35,.65,s),g=smoothstep(1.35,1.65,s);vec3 c=mix(mix(vec3(.90,.22,.20),vec3(1.,.78,.20),y),vec3(.25,.85,.50),g);
+ float l=mix(mix(net(n,.08),net(n,.16),y),net(n,.32),g),a=max(mix(mix(.34,.24,y),.17,g),l*mix(mix(.85,.8,y),.7,g));o=vec4(c*a,a);}`);
+ // picture measures: light, coarse detail, sharpness across and down; first row = top of the picture
+ sp=shader(FULL,`#version 300 es
+ precision highp float;precision highp int;uniform sampler2D t;uniform vec2 z,g;uniform float u;out vec4 o;
+ float f(vec2 p){p=clamp(floor(p),vec2(0.),z-1.);return dot(texelFetch(t,ivec2(int(p.x),int(z.y)-1-int(p.y)),0).rgb,vec3(.299,.587,.114));}
+ void main(){vec2 c=z/g,b=floor(gl_FragCoord.xy)*c;float l=0.;vec2 F=vec2(0.),C=vec2(0.);for(int j=0;j<3;j++)for(int i=0;i<3;i++){vec2 p=b+(vec2(i,j)*4.+1.)*c/12.;l+=f(p);vec2 x=vec2(u,0.),y=vec2(0.,u);F=max(F,vec2(abs(f(p+x)-f(p-x)),abs(f(p+y)-f(p-y))));C=max(C,vec2(abs(f(p+6.*x)-f(p-6.*x)),abs(f(p+6.*y)-f(p-6.*y))));}
+ vec2 r=mix(vec2(0.),clamp(F/max(C,vec2(1e-4)),.004,1.),step(vec2(.12),C));o=vec4(l/9.,max(C.x,C.y),r);}`);
+ mu=gl.getUniformLocation(mp,"m");su=["z","g","u"].map(n=>gl.getUniformLocation(sp,n));
+}
+function upload(b){const o=Q.blocks.get(b.k);if(o)drop(o);if(!b.i.length){Q.blocks.delete(b.k);return}const a=gl.createVertexArray(),v=gl.createBuffer(),i=gl.createBuffer();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,b.v,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,b.i,gl.STATIC_DRAW);gl.bindVertexArray(null);Q.blocks.set(b.k,{a,v,i,n:b.i.length,c:b.at.map(x=>(x+.5)*.64)})}
+function drop(o){gl.deleteVertexArray(o.a);gl.deleteBuffer(o.v);gl.deleteBuffer(o.i)}
+function motion(t,p,q){if(Q.p&&t>Q.p.t&&t-Q.p.t<500){const d=(t-Q.p.t)/1000,k=1-Math.exp(-d/.2),a=Q.p,s=Math.hypot(p.x-a.x,p.y-a.y,p.z-a.z),w=2*Math.acos(Math.min(1,Math.abs(q.x*a.q[0]+q.y*a.q[1]+q.z*a.q[2]+q.w*a.q[3])))*180/Math.PI;if(s>.3&&d<.15){if(R)R.events.push([Math.round(performance.now()-R.t0),"position jumped "+s.toFixed(2)+" m"])}else{Q.turn+=k*(w/d-Q.turn);Q.move+=k*(s/d-Q.move)}}Q.p={t,x:p.x,y:p.y,z:p.z,q:[q.x,q.y,q.z,q.w]}}
+function depthOf(dep,w,h){ // the fast way to read the depth is checked against the browser's own
+ if(!dep)return null;const f=S.depthDataFormat==="float32"?"float32":"u16",u=Array.from(dep.normDepthBufferFromNormView.matrix);
+ if(Q.fast===undefined&&dep.getDepthInMeters){const a=f==="float32"?new Float32Array(dep.data):new Uint16Array(dep.data);let bad=0,n=0;for(const [x,y] of [[.2,.2],[.8,.3],[.5,.5],[.3,.8],[.7,.7]]){const X=Math.min(dep.width-1,Math.max(0,Math.trunc((u[0]*x+u[4]*y+u[12])*dep.width))),Y=Math.min(dep.height-1,Math.max(0,Math.trunc((u[1]*x+u[5]*y+u[13])*dep.height))),m=a[Y*dep.width+X]*dep.rawValueToMeters,r=dep.getDepthInMeters(x,y);if(r>0){n++;if(Math.abs(m-r)>.01*r+.002)bad++}}if(n>=3)Q.fast=!bad}
+ if(Q.fast===false){const g=new Float32Array(w*h);for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++)g[i]=dep.getDepthInMeters((x+.5)/w,(y+.5)/h);return{grid:g.buffer}}
+ return{data:dep.data.slice(0),w:dep.width,h:dep.height,m:dep.rawValueToMeters,u,f}
+}
+function guide(t,v,dep,L,us){
+ const p=v.transform.position,q=v.transform.orientation;motion(t,p,q);if(!Q.on||Q.secs<2)return;guideGl();
+ if(Q.job){const s=gl.clientWaitSync(Q.job.s,0,0);if(s===gl.ALREADY_SIGNALED||s===gl.CONDITION_SATISFIED){const j=Q.job,b=new Uint8Array(j.m.w*j.m.h*4);Q.job=null;gl.deleteSync(j.s);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,Q.pbo);const t1=performance.now();gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,b);Q.read=Math.max(Q.read||0,performance.now()-t1);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);Q.busy=true;j.m.tex=b.buffer;const d=j.m.d;guideWorker().postMessage(j.m,[b.buffer].concat(d?[d.grid||d.data]:[]))}else if(t-Q.job.t>2000){gl.deleteSync(Q.job.s);Q.job=null}}
+ if(!Q.job&&!Q.busy&&t-Q.last>=Q.gap&&(!(R&&R.on)||us!==null)){
+  const c=v.camera,W=c.width,H=c.height,w=W>H?160:Math.round(160*W/H),h=W>H?Math.round(160*H/W):160,tex=bind.getCameraImage(c);if(tex){Q.last=t;
+   if(!Q.fbo||Q.fw!==w||Q.fh!==h){Q.fbo=Q.fbo||gl.createFramebuffer();Q.ft=Q.ft||gl.createTexture();Q.pbo=Q.pbo||gl.createBuffer();Q.fw=w;Q.fh=h;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,Q.ft);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,Q.fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,Q.ft,0);}
+   gl.bindFramebuffer(gl.FRAMEBUFFER,Q.fbo);gl.viewport(0,0,w,h);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.useProgram(sp);gl.bindVertexArray(vao);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);const P=Array.from(v.projectionMatrix);gl.uniform2f(su[0],W,H);gl.uniform2f(su[1],w,h);gl.uniform1f(su[2],Math.max(1,P[0]*W/2/1300));gl.drawArrays(gl.TRIANGLES,0,3);gl.bindTexture(gl.TEXTURE_2D,null);
+   gl.bindBuffer(gl.PIXEL_PACK_BUFFER,Q.pbo);gl.bufferData(gl.PIXEL_PACK_BUFFER,w*h*4,gl.STREAM_READ);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);const s=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
+   Q.job={s,t,m:{op:"view",ep:Q.ep,t:us!==null?us/1e6:t/1000,w,h,P,p:[p.x,p.y,p.z],q:[q.x,q.y,q.z,q.w],turn:Q.turn,move:Q.move,rec:us!==null,d:depthOf(dep,w,h)}}}
+ }
+ draw(v,L)
+}
+function draw(v,L){
+ if(!Q.blocks.size)return;const vp=L.getViewport(v),A=v.projectionMatrix,B=v.transform.inverse.matrix,M=new Float32Array(16),p=v.transform.position,f=new Array();for(let c=0;c<4;c++)for(let r=0;r<4;r++)M[c*4+r]=A[r]*B[c*4]+A[4+r]*B[c*4+1]+A[8+r]*B[c*4+2]+A[12+r]*B[c*4+3];
+ for(const b of Q.blocks.values()){const [x,y,z]=b.c,d=Math.hypot(x-p.x,y-p.y,z-p.z);if(d>7)continue;if(d>1){const w=M[3]*x+M[7]*y+M[11]*z+M[15],X=M[0]*x+M[4]*y+M[8]*z+M[12],Y=M[1]*x+M[5]*y+M[9]*z+M[13];if(w<-.6||Math.abs(X)>w+.6*A[0]+.6||Math.abs(Y)>w+.6*A[5]+.6)continue}f.push(b)}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,L.framebuffer);gl.viewport(vp.x,vp.y,vp.width,vp.height);gl.useProgram(mp);gl.uniformMatrix4fv(mu,false,M);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ gl.disable(gl.BLEND);gl.colorMask(false,false,false,false);for(const b of f){gl.bindVertexArray(b.a);gl.drawElements(gl.TRIANGLES,b.n,gl.UNSIGNED_SHORT,0)}
+ gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);for(const b of f){gl.bindVertexArray(b.a);gl.drawElements(gl.TRIANGLES,b.n,gl.UNSIGNED_SHORT,0)}
+ gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null)
+}
+// what the guide knew goes into the recording; it never holds up the recording
+const guideEnd=()=>new Promise(yes=>{if(!Q.w)return yes(null);const x=setTimeout(()=>{Q.end=null;yes(null)},8000);Q.end=m=>{clearTimeout(x);Q.end=null;yes(m)};Q.w.postMessage({op:"end"})});
 async function still(f,i){const r=R;try{const b=await createImageBitmap(f);f.close();const c=new OffscreenCanvas(b.width,b.height);c.getContext("2d").drawImage(b,0,0);b.close();const a=new Uint8Array(await(await c.convertToBlob({type:"image/jpeg",quality:.97})).arrayBuffer());if(r.name)tell({op:"file",file:"still_"+String(i).padStart(6,"0")+".jpg",data:a},[a.buffer])}catch(e){r.events.push(["still",String(e)])}}
 const mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");let note="";
-function hud(){const on=R&&R.on;$("l1").textContent=(on?"● "+mmss((performance.now()-R.t0)/1000)+"  ":"")+(stat.cam||"…")+"  "+stat.fps.toFixed(0)+" per second";$("l2").textContent="Depth: "+(stat.depth||"none yet")+(on?"  |  "+Math.round(R.bytes/1e6)+" MB"+(R.drop?"  |  "+R.drop+" left out":""):"");$("warn").textContent=note||(stat.lost?"Position lost: move slowly, look at something with detail":"")}
+function hud(){const on=R&&R.on;$("l1").textContent=(on?"● "+mmss((performance.now()-R.t0)/1000)+"  ":"")+(stat.cam||"…")+"  "+stat.fps.toFixed(0)+" per second";$("l2").textContent="Depth: "+(stat.depth||"none yet")+(on?"  |  "+Math.round(R.bytes/1e6)+" MB"+(R.drop?"  |  "+R.drop+" left out":""):"");$("warn").textContent=note||(stat.lost?"Position lost: move slowly, look at something with detail":Q.off);const n=Q.sum[0]+Q.sum[1]+Q.sum[2],g=n?100*Q.sum[2]/n:0;$("cover").hidden=!Q.on||!n;$("bg").style.width=g+"%";$("by").style.width=(n?100*Q.sum[1]/n:0)+"%";$("l3").textContent=on?"Filmed well: "+Math.round(g)+" % of what the phone has seen":"Look around, then press Record and film until it turns green"}
 function fail(t){note=t;hud();if(!S)say(t)}
 async function rec(){
  if(busy)return;if(R&&R.on){$("recb").disabled=true;await stop("button");return}
@@ -90,17 +152,17 @@ async function rec(){
   const d=new Date(),z=n=>String(n).padStart(2,"0"),name="capture_"+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"_"+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds());await ask({op:"open",name});
   const r={name,w,h,c,on:false,i:0,drop:0,lost:0,first:null,last:-1e9,end:0,still:-1e9,dt:-1e9,dp:0,maps:0,bytes:0,P:"",fps:[],events:[],t0:performance.now(),chunks:0};
   r.enc=new VideoEncoder({output:(ch,md)=>{const b=new Uint8Array(ch.byteLength);ch.copyTo(b);r.bytes+=b.length;tell({op:"line",text:JSON.stringify({c:r.chunks++,us:ch.timestamp,k:ch.type==="key"?1:0,n:b.length})+"\n"});tell({op:"add",file:"video.h264",data:b},[b.buffer])},error:e=>{fail("Video encoder: "+e.message);if(R===r)stop("encoder: "+e.message)}});
-  r.enc.configure(c);R=r;info(r,"recording");r.on=true;$("recb").textContent="Stop"
+  r.enc.configure(c);R=r;info(r,"recording");Q.drop=0;if(Q.w)Q.w.postMessage({op:"fresh"});r.on=true;$("recb").textContent="Stop"
  }catch(e){fail("Could not record: "+e.message)}busy=false;$("recb").disabled=false;hud()
 }
 function info(r,ended){tell({op:"file",file:"info.json",data:new TextEncoder().encode(JSON.stringify({format:"p2s-capture",version:VERSION,name:r.name,ended,width:r.w,height:r.h,encoder:r.c,frames:r.i,left_out:r.drop,position_lost:r.lost,seconds:r.first===null?0:(r.end-r.first)/1000,bytes:r.bytes,depth_maps:r.maps,depth_format:S&&S.depthDataFormat||r.df||null,depth_usage:S&&S.depthUsage||null,fps_each_second:r.fps,events:r.events,browser:navigator.userAgent,screen:[screen.width,screen.height,devicePixelRatio],checks},null,1))})}
-let stopping=null;function stop(why){if(stopping)return stopping;const r=R;if(!r||!r.on)return Promise.resolve();r.on=false;r.df=S&&S.depthDataFormat;stopping=(async()=>{busy=true;try{if(r.enc.state==="configured")await r.enc.flush()}catch(e){r.events.push(["flush",String(e)])}try{if(r.enc.state!=="closed")r.enc.close()}catch(e){}info(r,why);try{await ask({op:"close"})}catch(e){fail("Saving failed: "+e.message)}R=null;busy=false;stopping=null;$("recb").textContent="Record";$("recb").disabled=false;if(!note)note="Saved on the phone. Close the camera to copy it.";hud()})();return stopping}
+let stopping=null;function stop(why){if(stopping)return stopping;const r=R;if(!r||!r.on)return Promise.resolve();r.on=false;r.df=S&&S.depthDataFormat;stopping=(async()=>{busy=true;try{if(r.enc.state==="configured")await r.enc.flush()}catch(e){r.events.push(["flush",String(e)])}try{if(r.enc.state!=="closed")r.enc.close()}catch(e){}info(r,why);const g=await guideEnd();if(g){tell({op:"file",file:"guide.json",data:new TextEncoder().encode(JSON.stringify(g.report))});tell({op:"file",file:"guide_mesh.ply",data:g.ply},[g.ply.buffer])}try{await ask({op:"close"})}catch(e){fail("Saving failed: "+e.message)}R=null;busy=false;stopping=null;$("recb").textContent="Record";$("recb").disabled=false;if(!note)note="Saved on the phone. Close the camera to copy it.";hud()})();return stopping}
 // ---------------------------------------------------------------- list, save as one zip (stored, not packed), delete
 async function captures(){return(await navigator.storage.getDirectory()).getDirectoryHandle("captures",{create:true})}
 async function list(){
- const box=$("list"),d=await captures(),a=[];for await(const [n,h] of d.entries())if(h.kind==="directory"){let size=0,nf=null;for await(const [k,f] of h.entries()){const x=await f.getFile();size+=x.size;if(k==="info.json")try{nf=JSON.parse(await x.text())}catch(e){}}a.push({n,size,nf})}
+ const box=$("list"),d=await captures(),a=[];for await(const [n,h] of d.entries())if(h.kind==="directory"){let size=0,nf=null,gd=null;for await(const [k,f] of h.entries()){const x=await f.getFile();size+=x.size;if(k==="info.json")try{nf=JSON.parse(await x.text())}catch(e){}if(k==="guide.json")try{gd=JSON.parse(await x.text())}catch(e){}}a.push({n,size,nf,gd})}
  a.sort((x,y)=>x.n<y.n?1:-1);box.textContent="";if(!a.length){box.innerHTML='<p class="dim">None yet.</p>'}
- for(const r of a){const e=document.createElement("section");e.className="rec";const f=r.nf||{};const b=document.createElement("strong");b.textContent=r.n;const p=document.createElement("p");p.className="dim";p.textContent=(f.ended==="recording"||!r.nf?"Interrupted; what was filmed is still there. ":mmss(f.seconds)+" min, "+f.width+" x "+f.height+", "+(f.seconds?(f.frames/f.seconds).toFixed(1):0)+" pictures per second. ")+Math.round(r.size/1e6)+" MB";const g=document.createElement("div"),s=document.createElement("button"),x=document.createElement("button");s.textContent="Save to Downloads";x.textContent="Delete";x.className="quiet";s.onclick=()=>save(r.n,s,p);let sure=0;x.onclick=async()=>{if(!sure){sure=1;x.textContent="Tap again to delete";setTimeout(()=>{sure=0;x.textContent="Delete"},4000);return}await(await captures()).removeEntry(r.n,{recursive:true});list()};g.append(s,x);e.append(b,p,g);box.append(e)}
+ for(const r of a){const e=document.createElement("section");e.className="rec";const f=r.nf||{};const b=document.createElement("strong");b.textContent=r.n;const p=document.createElement("p");p.className="dim";p.textContent=(f.ended==="recording"||!r.nf?"Interrupted; what was filmed is still there. ":mmss(f.seconds)+" min, "+f.width+" x "+f.height+", "+(f.seconds?(f.frames/f.seconds).toFixed(1):0)+" pictures per second. ")+Math.round(r.size/1e6)+" MB";const g=document.createElement("div"),s=document.createElement("button"),x=document.createElement("button");s.textContent="Save to Downloads";x.textContent="Delete";x.className="quiet";s.onclick=()=>save(r.n,s,p);let sure=0;x.onclick=async()=>{if(!sure){sure=1;x.textContent="Tap again to delete";setTimeout(()=>{sure=0;x.textContent="Delete"},4000);return}await(await captures()).removeEntry(r.n,{recursive:true});list()};g.append(s,x);e.append(b,p);if(r.gd){const k=document.createElement("p"),L=r.gd.loose||[];k.textContent="Guide: "+Math.round(100*r.gd.share[2])+" % filmed well."+(L.length?" Not connected: "+L.map(x=>mmss(x[0])+" to "+mmss(x[1])).join(", ")+". Better film again.":" Everything hangs together.");const z=r.gd.rows||[],q=z.length?z[z.length-1][0]:0;if(f.seconds-q>5)k.textContent=z.length?"The guide was off for part of this recording. "+k.textContent.replace(" Everything hangs together.",""):"Filmed without the guide.";e.append(k)}e.append(g);box.append(e)}
  try{const q=await navigator.storage.estimate();$("room").textContent="Free for recordings: about "+Math.floor((q.quota-q.usage)/1e9)+" GB. Five minutes need about 1.2 GB, and the same again while saving."}catch(e){}
 }
 async function save(n,b,p){
@@ -111,5 +173,5 @@ async function save(n,b,p){
   const u=URL.createObjectURL(new Blob(parts,{type:"application/zip"})),a=document.createElement("a");a.href=u;a.download=n+".zip";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e5);b.textContent="Saving… see Chrome's downloads"
  }catch(e){say("Could not save: "+e.message);b.textContent=old}b.disabled=false
 }
-$("go").onclick=start;$("recb").onclick=rec;$("out").onclick=()=>S&&S.end();$("hud").addEventListener("beforexrselect",e=>e.preventDefault());look().catch(e=>say("Check failed: "+e.message));
+$("go").onclick=start;$("recb").onclick=rec;$("out").onclick=()=>S&&S.end();$("gb").onclick=()=>Q.on?guideOff():guideOn();$("hud").addEventListener("beforexrselect",e=>e.preventDefault());look().catch(e=>say("Check failed: "+e.message));
 </script></body></html>
