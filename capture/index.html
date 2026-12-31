@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Capture test G1</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0f1418;color:#e8eef2;font:16px/1.45 system-ui,sans-serif}main{max-width:560px;margin:auto;padding:18px 16px 60px}h1{font-size:22px;margin:4px 0 2px}h2{font-size:17px;margin:26px 0 8px}p{margin:8px 0}.dim{color:#9fb0bb;font-size:14px}
+ul{list-style:none;margin:0;padding:0}#checks li{padding:9px 0 9px 28px;border-bottom:1px solid #24303a;position:relative}#checks li:before{content:"…";position:absolute;left:2px;font-weight:700}#checks .ok:before{content:"✓";color:#5fd39a}#checks .no:before{content:"✕";color:#ff8a7a}#checks .so:before{content:"!";color:#ffc857;left:6px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 18px;min-height:48px;background:#2fa87a;color:#04130d}button.quiet{background:#26333d;color:#e8eef2}button:disabled{opacity:.45}#go{width:100%;margin-top:18px;font-size:18px}.rec{background:#182129;border-radius:12px;padding:12px;margin:10px 0}.rec div{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#say{margin-top:12px;padding:12px;border-radius:10px;background:#3a2420;color:#ffd9d2}[hidden]{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;background:transparent}#hud>*{pointer-events:auto}#top{position:absolute;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));background:#0f1418d9;border-radius:12px;padding:10px 12px;font-size:15px;font-variant-numeric:tabular-nums}#warn{color:#ffc857;font-weight:600}#low{position:absolute;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:14px}#recb{background:#e5484d;color:#fff;min-width:170px;font-size:18px}
+</style></head><body>
+<main id="home"><h1>Capture test G1</h1><p class="dim">Records the camera picture while augmented reality runs, plus the camera path, the lens value and the depth. Everything stays on this phone.</p>
+<h2>Can this phone do it?</h2><ul id="checks"></ul><button id="go" disabled>Start camera</button><div id="say" role="alert" hidden></div>
+<h2>Recordings on this phone</h2><div id="list"><p class="dim">None yet.</p></div><p class="dim" id="room"></p></main>
+<div id="hud" hidden><div id="top"><div id="l1">Starting…</div><div id="l2"></div><div id="warn"></div></div><div id="low"><button id="recb" disabled>Record</button><button id="out" class="quiet">Close</button></div></div>
+<canvas id="cam" width="16" height="16" hidden></canvas>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),VERSION="g1-2",MBPS=30,DEPTH_MS=500,STILL_MS=10000;
+const say=t=>{$("say").textContent=t;$("say").hidden=!t};
+// ---------------------------------------------------------------- storage worker: writes in place, so a crash keeps what was filmed
+const WORKER=`let dir,H={},pos={};const top=async()=>(await navigator.storage.getDirectory()).getDirectoryHandle("captures",{create:true});
+const add=(n,b)=>{const h=H[n];pos[n]+=h.write(b,{at:pos[n]})};const T=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[i]=c>>>0}
+let q=Promise.resolve();onmessage=e=>{q=q.then(()=>run(e.data)).catch(x=>postMessage({err:String(x),id:e.data.id}))};
+async function run(m){
+ if(m.op==="open"){dir=await(await top()).getDirectoryHandle(m.name,{create:true});H={};pos={};for(const n of ["video.h264","frames.jsonl","depth.bin"]){const f=await dir.getFileHandle(n,{create:true});H[n]=await f.createSyncAccessHandle();H[n].truncate(0);pos[n]=0}postMessage({id:m.id})}
+ else if(m.op==="add"){if(H[m.file])add(m.file,m.data)}
+ else if(m.op==="line"){if(H["frames.jsonl"])add("frames.jsonl",new TextEncoder().encode(m.text))}
+ else if(m.op==="flush"){for(const n in H)H[n].flush()}
+ else if(m.op==="file"){const f=await dir.getFileHandle(m.file,{create:true}),h=await f.createSyncAccessHandle();h.truncate(0);h.write(m.data);h.flush();h.close()}
+ else if(m.op==="close"){for(const n in H){H[n].flush();H[n].close()}H={};postMessage({id:m.id})}
+ else if(m.op==="crc"){const d=await(await top()).getDirectoryHandle(m.name),out=[];for await(const [n,f] of d.entries()){const h=await f.createSyncAccessHandle(),size=h.getSize(),b=new Uint8Array(1<<22);let c=0xFFFFFFFF,p=0;while(p<size){const k=h.read(b,{at:p});if(!k)break;for(let i=0;i<k;i++)c=T[(c^b[i])&255]^(c>>>8);p+=k;postMessage({id:m.id,step:1,done:p,of:size})}h.close();out.push({n,size,crc:(c^0xFFFFFFFF)>>>0})}out.sort((a,b)=>a.n<b.n?-1:1);postMessage({id:m.id,out})}
+}`;
+let W,wid=0;const waits=new Map();
+function worker(){if(W)return W;W=new Worker(URL.createObjectURL(new Blob([WORKER],{type:"text/javascript"})));W.onmessage=e=>{const m=e.data,w=waits.get(m.id);if(m.step){w&&w.step&&w.step(m);return}if(m.err){if(w){waits.delete(m.id);w.no(Error(m.err))}else fail("Writing to the phone's storage failed: "+m.err);return}if(w){waits.delete(m.id);w.yes(m)}};return W}
+const ask=(m,step)=>new Promise((yes,no)=>{m.id=++wid;waits.set(m.id,{yes,no,step});worker().postMessage(m)});
+const tell=(m,t)=>worker().postMessage(m,t||[]);
+// ---------------------------------------------------------------- checks
+const checks=[];function check(name,state,more){const li=document.createElement("li");li.className=state;li.textContent=name;if(more){const d=document.createElement("div");d.className="dim";d.textContent=more;li.append(d)}$("checks").append(li);checks.push({name,state,more});return state==="ok"}
+async function config(w,h){for(const hw of ["prefer-hardware","no-preference"])for(const codec of ["avc1.640033","avc1.640032","avc1.64002a","avc1.4d0032","avc1.42e032"]){const c={codec,width:w,height:h,bitrate:MBPS*1e6,framerate:30,hardwareAcceleration:hw,latencyMode:"quality",avc:{format:"annexb"}};try{if((await VideoEncoder.isConfigSupported(c)).supported)return c}catch(e){}}return null}
+async function look(){
+ const sec=check("Page counts as secure",window.isSecureContext?"ok":"no",window.isSecureContext?location.origin:"Opened as "+location.protocol+" – open the page by its https address instead.");
+ const xr=!!navigator.xr;let ar=false;if(xr)try{ar=await navigator.xr.isSessionSupported("immersive-ar")}catch(e){}
+ const a=check("Augmented reality",ar?"ok":"no",ar?"":xr?"Install or update “Google Play Services for AR” in the Play Store, then reload.":"This browser offers none here. Use Chrome.");
+ const c=check("Camera picture during AR",window.XRWebGLBinding&&"getCameraImage" in XRWebGLBinding.prototype?"ok":"no",window.XRWebGLBinding?"":"Update Chrome.");
+ const enc=window.VideoEncoder?await config(1080,1920):null;const v=check("Video encoder",enc?"ok":"no",enc?enc.codec+(enc.hardwareAcceleration==="prefer-hardware"?", hardware":", maybe software (slow)"):"");
+ let st=false;try{await(await navigator.storage.getDirectory()).getDirectoryHandle("captures",{create:true});st=true}catch(e){}check("Storage for long recordings",st?"ok":"no");
+ $("go").disabled=!(sec&&a&&c&&v&&st);if(st){try{await navigator.storage.persist()}catch(e){}await list()}
+ if(sec&&location.protocol.startsWith("http")&&navigator.serviceWorker)try{await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;check("Saved for use without internet","ok")}catch(e){check("Saved for use without internet","so","Not saved; stay online when you open the page.")}
+}
+// ---------------------------------------------------------------- camera session
+let S=null,gl,bind,space,prog,vao,R=null,busy=false;const cam=$("cam"),stat={n:0,t:0,fps:0};
+function glsl(){const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};prog=gl.createProgram();gl.attachShader(prog,mk(gl.VERTEX_SHADER,"#version 300 es\nout vec2 u;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;u=p;gl_Position=vec4(p*2.-1.,0.,1.);}"));gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,"#version 300 es\nprecision highp float;in vec2 u;uniform sampler2D t;out vec4 o;void main(){o=vec4(texture(t,u).rgb,1.);}"));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));vao=gl.createVertexArray()}
+async function start(){
+ say("");$("go").disabled=true;
+ try{
+  S=await navigator.xr.requestSession("immersive-ar",{requiredFeatures:["camera-access"],optionalFeatures:["local-floor","dom-overlay","depth-sensing"],domOverlay:{root:$("hud")},depthSensing:{usagePreference:["cpu-optimized"],dataFormatPreference:["luminance-alpha","float32"]}});
+  gl=cam.getContext("webgl2",{xrCompatible:true,alpha:false,antialias:false,preserveDrawingBuffer:true});await gl.makeXRCompatible();if(!prog)glsl();
+  S.updateRenderState({baseLayer:new XRWebGLLayer(S,gl,{alpha:true,antialias:false})});bind=new XRWebGLBinding(S,gl);
+  try{space=await S.requestReferenceSpace("local-floor")}catch(e){space=await S.requestReferenceSpace("local")}
+  S.addEventListener("end",()=>{const s=S;S=null;stop("camera closed").then(()=>{$("hud").hidden=true;$("home").hidden=false;$("go").disabled=false;list()})});
+  S.addEventListener("visibilitychange",()=>{if(R)R.events.push([Math.round(performance.now()-R.t0),S?S.visibilityState:"ended"])});
+  $("hud").hidden=false;$("home").hidden=true;$("l1").textContent="Move the phone slowly…";stat.t=0;S.requestAnimationFrame(tick)
+ }catch(e){if(S){try{await S.end()}catch(x){}}S=null;$("go").disabled=false;say(e.name==="NotAllowedError"?"Camera or AR was not allowed. Tap “Start camera” again and allow both.":"Could not start: "+e.name+": "+e.message)}
+}
+function tick(t,fr){
+ const s=fr.session;s.requestAnimationFrame(tick);const L=s.renderState.baseLayer;gl.bindFramebuffer(gl.FRAMEBUFFER,L.framebuffer);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ stat.n++;if(t-stat.t>1000){if(stat.t){stat.fps=stat.n*1000/(t-stat.t);if(R)R.fps.push(+stat.fps.toFixed(1))}stat.n=0;stat.t=t;hud()}
+ const pose=fr.getViewerPose(space);stat.lost=!pose;if(!pose){if(R)R.lost++;return}
+ const v=pose.views.find(x=>x.camera);stat.cam=v?v.camera.width+" x "+v.camera.height:"no picture";if(!v)return;
+ stat.w=v.camera.width;stat.h=v.camera.height;stat.depth=false;let dep=null;try{dep=fr.getDepthInformation?fr.getDepthInformation(v):null}catch(e){}if(dep)stat.depth=dep.width+" x "+dep.height;
+ if(!busy)$("recb").disabled=false;if(!R||!R.on)return;
+ if(t-R.last<20)return;if(R.enc.encodeQueueSize>6){R.drop++;return}
+ try{
+  const tex=bind.getCameraImage(v.camera);if(!tex){R.drop++;return}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,R.w,R.h);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.useProgram(prog);gl.bindVertexArray(vao);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindTexture(gl.TEXTURE_2D,null);
+  if(R.first===null)R.first=t;const us=Math.round((t-R.first)*1000),f=new VideoFrame(cam,{timestamp:us}),i=R.i++;R.enc.encode(f,{keyFrame:i%30===0});
+  if(t-R.still>STILL_MS){R.still=t;still(f.clone(),i)}f.close();
+  const p=v.transform.position,q=v.transform.orientation,o={i,us,p:[p.x,p.y,p.z].map(x=>+x.toFixed(5)),q:[q.x,q.y,q.z,q.w].map(x=>+x.toFixed(6))};if(pose.emulatedPosition)o.e=1;const P=Array.from(v.projectionMatrix,x=>+x.toFixed(6)),k=P.join();if(k!==R.P){R.P=k;o.P=P}
+  if(dep&&t-R.dt>DEPTH_MS){R.dt=t;const b=dep.data.slice(0),l=b.byteLength;o.d={at:R.dp,n:l,w:dep.width,h:dep.height,m:dep.rawValueToMeters,u:Array.from(dep.normDepthBufferFromNormView.matrix,x=>+x.toFixed(6))};R.dp+=l;R.maps++;tell({op:"add",file:"depth.bin",data:new Uint8Array(b)},[b])}
+  tell({op:"line",text:JSON.stringify(o)+"\n"});R.last=t;R.end=t;if(i%60===59)tell({op:"flush"})
+ }catch(e){fail("Recording stopped: "+e.message);stop("error: "+e.message)}
+}
+async function still(f,i){const r=R;try{const b=await createImageBitmap(f);f.close();const c=new OffscreenCanvas(b.width,b.height);c.getContext("2d").drawImage(b,0,0);b.close();const a=new Uint8Array(await(await c.convertToBlob({type:"image/jpeg",quality:.97})).arrayBuffer());if(r.name)tell({op:"file",file:"still_"+String(i).padStart(6,"0")+".jpg",data:a},[a.buffer])}catch(e){r.events.push(["still",String(e)])}}
+const mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");let note="";
+function hud(){const on=R&&R.on;$("l1").textContent=(on?"● "+mmss((performance.now()-R.t0)/1000)+"  ":"")+(stat.cam||"…")+"  "+stat.fps.toFixed(0)+" per second";$("l2").textContent="Depth: "+(stat.depth||"none yet")+(on?"  |  "+Math.round(R.bytes/1e6)+" MB"+(R.drop?"  |  "+R.drop+" left out":""):"");$("warn").textContent=note||(stat.lost?"Position lost: move slowly, look at something with detail":"")}
+function fail(t){note=t;hud();if(!S)say(t)}
+async function rec(){
+ if(busy)return;if(R&&R.on){$("recb").disabled=true;await stop("button");return}
+ busy=true;$("recb").disabled=true;note="";
+ try{
+  const w=stat.w&~1,h=stat.h&~1,c=await config(w,h);if(!c)throw Error("no video encoder for "+w+" x "+h);cam.width=w;cam.height=h;
+  const d=new Date(),z=n=>String(n).padStart(2,"0"),name="capture_"+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"_"+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds());await ask({op:"open",name});
+  const r={name,w,h,c,on:false,i:0,drop:0,lost:0,first:null,last:-1e9,end:0,still:-1e9,dt:-1e9,dp:0,maps:0,bytes:0,P:"",fps:[],events:[],t0:performance.now(),chunks:0};
+  r.enc=new VideoEncoder({output:(ch,md)=>{const b=new Uint8Array(ch.byteLength);ch.copyTo(b);r.bytes+=b.length;tell({op:"line",text:JSON.stringify({c:r.chunks++,us:ch.timestamp,k:ch.type==="key"?1:0,n:b.length})+"\n"});tell({op:"add",file:"video.h264",data:b},[b.buffer])},error:e=>{fail("Video encoder: "+e.message);if(R===r)stop("encoder: "+e.message)}});
+  r.enc.configure(c);R=r;info(r,"recording");r.on=true;$("recb").textContent="Stop"
+ }catch(e){fail("Could not record: "+e.message)}busy=false;$("recb").disabled=false;hud()
+}
+function info(r,ended){tell({op:"file",file:"info.json",data:new TextEncoder().encode(JSON.stringify({format:"p2s-capture",version:VERSION,name:r.name,ended,width:r.w,height:r.h,encoder:r.c,frames:r.i,left_out:r.drop,position_lost:r.lost,seconds:r.first===null?0:(r.end-r.first)/1000,bytes:r.bytes,depth_maps:r.maps,depth_format:S&&S.depthDataFormat||r.df||null,depth_usage:S&&S.depthUsage||null,fps_each_second:r.fps,events:r.events,browser:navigator.userAgent,screen:[screen.width,screen.height,devicePixelRatio],checks},null,1))})}
+let stopping=null;function stop(why){if(stopping)return stopping;const r=R;if(!r||!r.on)return Promise.resolve();r.on=false;r.df=S&&S.depthDataFormat;stopping=(async()=>{busy=true;try{if(r.enc.state==="configured")await r.enc.flush()}catch(e){r.events.push(["flush",String(e)])}try{if(r.enc.state!=="closed")r.enc.close()}catch(e){}info(r,why);try{await ask({op:"close"})}catch(e){fail("Saving failed: "+e.message)}R=null;busy=false;stopping=null;$("recb").textContent="Record";$("recb").disabled=false;if(!note)note="Saved on the phone. Close the camera to copy it.";hud()})();return stopping}
+// ---------------------------------------------------------------- list, save as one zip (stored, not packed), delete
+async function captures(){return(await navigator.storage.getDirectory()).getDirectoryHandle("captures",{create:true})}
+async function list(){
+ const box=$("list"),d=await captures(),a=[];for await(const [n,h] of d.entries())if(h.kind==="directory"){let size=0,nf=null;for await(const [k,f] of h.entries()){const x=await f.getFile();size+=x.size;if(k==="info.json")try{nf=JSON.parse(await x.text())}catch(e){}}a.push({n,size,nf})}
+ a.sort((x,y)=>x.n<y.n?1:-1);box.textContent="";if(!a.length){box.innerHTML='<p class="dim">None yet.</p>'}
+ for(const r of a){const e=document.createElement("section");e.className="rec";const f=r.nf||{};const b=document.createElement("strong");b.textContent=r.n;const p=document.createElement("p");p.className="dim";p.textContent=(f.ended==="recording"||!r.nf?"Interrupted; what was filmed is still there. ":mmss(f.seconds)+" min, "+f.width+" x "+f.height+", "+(f.seconds?(f.frames/f.seconds).toFixed(1):0)+" pictures per second. ")+Math.round(r.size/1e6)+" MB";const g=document.createElement("div"),s=document.createElement("button"),x=document.createElement("button");s.textContent="Save to Downloads";x.textContent="Delete";x.className="quiet";s.onclick=()=>save(r.n,s,p);let sure=0;x.onclick=async()=>{if(!sure){sure=1;x.textContent="Tap again to delete";setTimeout(()=>{sure=0;x.textContent="Delete"},4000);return}await(await captures()).removeEntry(r.n,{recursive:true});list()};g.append(s,x);e.append(b,p,g);box.append(e)}
+ try{const q=await navigator.storage.estimate();$("room").textContent="Free for recordings: about "+Math.floor((q.quota-q.usage)/1e9)+" GB. Five minutes need about 1.2 GB, and the same again while saving."}catch(e){}
+}
+async function save(n,b,p){
+ b.disabled=true;const old=b.textContent;try{
+  const {out}=await ask({op:"crc",name:n},m=>{b.textContent="Preparing "+Math.round(100*m.done/m.of)+" %"});const d=await(await captures()).getDirectoryHandle(n),parts=[],cd=[];let at=0;const le=(a)=>{const u=new Uint8Array(a.reduce((s,x)=>s+x[1],0)),v=new DataView(u.buffer);let o=0;for(const [x,k] of a){k===2?v.setUint16(o,x,true):v.setUint32(o,x,true);o+=k}return u};
+  for(const f of out){const nm=new TextEncoder().encode(n+"/"+f.n),mid=[[20,2],[0x800,2],[0,2],[0,2],[0x5b9f,2],[f.crc,4],[f.size,4],[f.size,4],[nm.length,2],[0,2]];parts.push(le([[0x04034b50,4],...mid]),nm,await(await d.getFileHandle(f.n)).getFile());cd.push(le([[0x02014b50,4],[20,2],...mid,[0,2],[0,2],[0,2],[0,4],[at,4]]),nm);at+=30+nm.length+f.size}
+  const size=cd.reduce((s,x)=>s+x.length,0);if(at+size>4e9)throw Error("over 4 GB: too long for one file");parts.push(...cd,le([[0x06054b50,4],[0,2],[0,2],[out.length,2],[out.length,2],[size,4],[at,4],[0,2]]));
+  const u=URL.createObjectURL(new Blob(parts,{type:"application/zip"})),a=document.createElement("a");a.href=u;a.download=n+".zip";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e5);b.textContent="Saving… see Chrome's downloads"
+ }catch(e){say("Could not save: "+e.message);b.textContent=old}b.disabled=false
+}
+$("go").onclick=start;$("recb").onclick=rec;$("out").onclick=()=>S&&S.end();$("hud").addEventListener("beforexrselect",e=>e.preventDefault());look().catch(e=>say("Check failed: "+e.message));
+</script></body></html>
